@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="MoRow观察实验室出品的免费年终奖分配测算器：4 种绩效口径自动匹配规则、部门切包与个人分配计算过程可追溯、金额合计严格守恒。纯前端本地计算，花名册不上传。">
+<meta name="theme-color" content="#143d30">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23143d30'/%3E%3Crect x='7' y='16' width='4' height='9' rx='1.5' fill='%23fff'/%3E%3Crect x='14' y='11' width='4' height='14' rx='1.5' fill='%23fff'/%3E%3Crect x='21' y='7' width='4' height='18' rx='1.5' fill='%23a9d9bd'/%3E%3C/svg%3E">
+<title>年终奖分配测算器 Lite — 免费在线测算 · MoRow观察实验室</title>
+<style>
+/*__LITE_STYLE__*/
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand-link" href="#/overview" aria-label="返回概览首页">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="4" y="12" width="4" height="8" rx="1.3" fill="#fff"/><rect x="10" y="8" width="4" height="12" rx="1.3" fill="#fff"/><rect x="16" y="4" width="4" height="16" rx="1.3" fill="#a9d9bd"/></svg>
+      </span>
+      <span class="brand-text">
+        <strong>年终奖分配测算器</strong>
+        <small>MoRow观察实验室</small>
+      </span>
+      <span class="lite-pill">Lite 免费版</span>
+    </a>
+
+    <nav class="nav-links" id="navLinks" aria-label="主导航">
+      <button class="nav-link" data-route="overview">概览</button>
+      <button class="nav-link" data-route="workspace">测算工作台</button>
+      <button class="nav-link" data-route="results">测算结果</button>
+      <button class="nav-link" data-route="guide">规则与指南</button>
+      <button class="nav-link" data-route="pro">Pro 完整版</button>
+    </nav>
+
+    <div class="topbar-actions">
+      <a class="nav-gh" href="https://github.com/RX259ME/morow-bonus-tool" target="_blank" rel="noopener" title="GitHub 开源仓库">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.09 3.29 9.4 7.86 10.93.58.11.79-.25.79-.56v-2.2c-3.2.7-3.88-1.36-3.88-1.36-.53-1.34-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.78 2.73 1.27 3.4.97.1-.75.4-1.27.73-1.56-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.24 2.76.12 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.4-5.26 5.68.41.36.78 1.06.78 2.14v3.18c0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+        <span>GitHub</span>
+      </a>
+      <button class="btn primary sm" data-route="pro" style="border-radius:9px;padding:7px 13px">了解 Pro →</button>
+      <button class="menu-btn" id="btnMenu" aria-label="展开导航菜单" aria-expanded="false">☰</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ═══════════════ 1. 概览页 ═══════════════ -->
+  <section class="page-view container" id="page-overview">
+    <div class="hero">
+      <div>
+        <div class="eyebrow">MoRow观察实验室 · 薪酬测算工具</div>
+        <h1>年终奖怎么分，<br>先算清楚再拍板。</h1>
+        <p class="lead">按「组织绩效 / 个人绩效」自动匹配分配规则，切分部门奖金包、核算个人奖金，并把每一步计算过程摊开给你看。无需注册、无需上传，打开浏览器就能算。</p>
+        <div class="hero-ctas">
+          <button class="btn primary lg" data-route="workspace">进入测算工作台 →</button>
+          <button class="btn outline-light lg" data-act="open-import">导入我的花名册</button>
+        </div>
+        <div class="hero-meta">
+          <span><i class="dot" style="background:#8fe0b0"></i>纯前端本地计算</span>
+          <span>支持 CSV / Excel 复制粘贴</span>
+          <span>参数可无损迁移至 Pro</span>
+        </div>
+      </div>
+
+      <div class="hero-preview" id="heroPreview" aria-live="polite"></div>
+    </div>
+
+    <div class="stat-strip">
+      <div class="card stat-item">
+        <div class="n">4 种</div>
+        <div class="t">绩效口径自动匹配</div>
+        <div class="d">按组织/个人绩效有无自动选规则，不用背复杂公式。</div>
+      </div>
+      <div class="card stat-item">
+        <div class="n">30 人</div>
+        <div class="t">免费团队测算上限</div>
+        <div class="d">适合小团队、部门内部或方案早期快速试算。</div>
+      </div>
+      <div class="card stat-item">
+        <div class="n">100%</div>
+        <div class="t">数据留在本机浏览器</div>
+        <div class="d">不调用后端接口，工资与奖金数据不经过任何服务器。</div>
+      </div>
+      <div class="card stat-item">
+        <div class="n num">0 差额</div>
+        <div class="t">最小单位整数守恒</div>
+        <div class="d">最大余数法分配尾差，个人奖金合计严格等于可用池。</div>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">ALLOCATION RULES</div>
+          <h2>四种绩效口径，自动匹配对应分配规则</h2>
+          <p>点击任意卡片即可把该规则设为当前测算口径，并直接进入工作台。</p>
+        </div>
+        <button class="btn ghost sm" data-route="guide">查看详细规则说明 →</button>
+      </div>
+      <div class="rule-cards" id="homeRuleCards"></div>
+    </div>
+
+    <div class="section-block">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">HOW IT WORKS</div>
+          <h2>三步完成一轮奖金测算</h2>
+        </div>
+      </div>
+      <div class="steps-3">
+        <div class="card step-box">
+          <div class="step-no-lg">STEP 01</div>
+          <h3>定口径与预算池</h3>
+          <p>选择组织绩效与个人绩效口径，填写营业额/利润等预算基数和提取比例，选择金额取整精度。</p>
+        </div>
+        <div class="card step-box">
+          <div class="step-no-lg">STEP 02</div>
+          <h3>导入或录入花名册</h3>
+          <p>直接从 Excel 粘贴「姓名、部门、月薪、绩效档位」，或上传 CSV。超过 30 人会明确提示、绝不悄悄截断。</p>
+        </div>
+        <div class="card step-box">
+          <div class="step-no-lg">STEP 03</div>
+          <h3>核对过程并导出</h3>
+          <p>点击部门或员工查看切包与取整过程，确认后导出 CSV 明细，或导出 JSON 到 Pro 继续精算。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-block privacy-band">
+      <div>
+        <h3>🔒 薪酬数据是敏感信息，所以只在你的电脑里算</h3>
+        <p>本页面是纯静态网页，测算引擎和界面代码都在你的浏览器里运行。草稿仅保存在当前浏览器的 localStorage 中，清除浏览器数据或换电脑不会同步——重要方案请导出参数 JSON 备份。</p>
+      </div>
+      <div>
+        <h3>体验版的边界，诚实说清楚</h3>
+        <p>Lite 支持 30 人以内测算、部门/个人计算过程追溯、金额精度切换、CSV 明细与参数 JSON 导出。默认绩效系数固定为标准值；如果你需要自定义系数、手动调额锁定、多方案差额对比或 Excel 多 Sheet 导出，可以升级到 Pro。</p>
+        <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn soft sm" data-route="pro">对比 Lite 与 Pro →</button>
+          <a class="btn ghost sm" href="https://github.com/RX259ME/morow-bonus-tool" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-pager">
+      <span class="muted" style="font-size:.84rem">准备好了？内置 12 人演示数据可随时一键重置。</span>
+      <button class="pager-link next" data-route="workspace"><small>下一步</small><strong>进入测算工作台 →</strong></button>
+    </div>
+  </section>
+
+  <!-- ═══════════════ 2. 测算工作台页 ═══════════════ -->
+  <section class="page-view container" id="page-workspace" hidden>
+    <div class="breadcrumb"><button data-route="overview">概览</button><span>/</span><span>测算工作台</span></div>
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">WORKSPACE</div>
+        <h1>测算工作台</h1>
+        <p class="lead">先确认绩效口径与预算池，再维护花名册和部门系数。所有修改自动保存在当前浏览器，并实时联动测算结果。</p>
+      </div>
+      <div class="page-head-actions">
+        <span id="wsDraftBadge" class="badge gray">本地自动保存</span>
+        <button class="btn" id="btnDemo">恢复演示数据</button>
+        <button class="btn soft" data-act="open-import">批量导入 / 粘贴</button>
+      </div>
+    </div>
+
+    <div class="ws-jumpbar" aria-label="工作台内快速跳转">
+      <button class="jump-btn" data-scroll="ws-rules">01 · 规则与预算池</button>
+      <button class="jump-btn" data-scroll="ws-roster">02 · 花名册与部门系数</button>
+      <button class="jump-btn" data-scroll="ws-summary">03 · 切包结果速览</button>
+    </div>
+
+    <div class="ws-stack">
+      <div class="card card-pad" id="ws-rules">
+        <div class="mode-grid">
+          <div class="mode-box">
+            <div class="lbl"><span>组织绩效口径</span><span class="faint" style="font-size:.76rem;font-weight:400">决定部门奖金包怎么切</span></div>
+            <div class="seg-group" id="segOrg">
+              <button data-v="1"><span class="seg-t">有组织绩效</span><span class="seg-s">按各部门组织绩效系数切分奖金包</span></button>
+              <button data-v="0"><span class="seg-t">无组织绩效</span><span class="seg-s">不按组织系数切分部门包</span></button>
+            </div>
+          </div>
+          <div class="mode-box">
+            <div class="lbl"><span>个人绩效口径</span><span class="faint" style="font-size:.76rem;font-weight:400">决定包内/池内怎么分到人</span></div>
+            <div class="seg-group" id="segInd">
+              <button data-v="1"><span class="seg-t">有个人绩效</span><span class="seg-s">按绩效档位 S/A/B/C 系数计算</span></button>
+              <button data-v="0"><span class="seg-t">无个人绩效</span><span class="seg-s">按个人排名系数或强制分布计算</span></button>
+            </div>
+          </div>
+        </div>
+
+        <div id="rowScheme00" style="display:none;margin-bottom:24px">
+          <div class="lbl" style="font-size:.86rem;font-weight:700;margin-bottom:10px">双无口径方案（无组织绩效且无个人绩效时可选）</div>
+          <div class="seg-group" id="segScheme">
+            <button data-v="twoRank"><span class="seg-t">方案一：部门排名 → 个人排名</span><span class="seg-s">先按部门排名切部门包，再按包内个人排名分配</span></button>
+            <button data-v="forcedDist"><span class="seg-t">方案二：全公司强制分布</span><span class="seg-s">打破部门边界全公司排名，按比例分档给系数</span></button>
+          </div>
+        </div>
+
+        <div class="hr" style="height:1px;background:var(--line);margin:0 0 24px"></div>
+        <div class="budget-grid">
+          <label class="field-label">预算提取基数
+            <select id="selBasis"></select>
+          </label>
+          <label class="field-label">基数金额
+            <div class="field-inline" style="width:100%"><input type="number" id="inpBasisVal" min="0" step="1" style="flex:1;width:auto"><span class="field-unit">万元</span></div>
+          </label>
+          <label class="field-label">提取比例
+            <div class="field-inline" style="width:100%"><input type="number" id="inpBasisRate" min="0" max="100" step="0.1" style="flex:1;width:auto"><span class="field-unit">%</span></div>
+          </label>
+          <label class="field-label">金额取整精度
+            <select id="selPrecision">
+              <option value="wan">按万元取整（1 万元）</option>
+              <option value="wan01">精确到千元（0.1 万元）</option>
+              <option value="wan001">精确到百元（0.01 万元）</option>
+              <option value="yuan">精确到元（1 元）</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="formula-bar" id="poolFormulaBar"></div>
+        <div class="kpi-grid" id="kpiBox"></div>
+      </div>
+
+      <div class="card card-pad" id="ws-roster">
+        <div class="roster-toolbar">
+          <div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <h2 style="font-size:1.12rem;font-weight:750">团队花名册</h2>
+              <span class="badge" id="rosterCountBadge"><span id="cntLabel">0</span> / 30 人</span>
+            </div>
+            <p class="muted" style="font-size:.82rem;margin-top:4px">点击单元格直接编辑；部门可输入新名称或从下拉提示选择，绩效档位支持 S / A / B / C。</p>
+          </div>
+          <div class="rt-right">
+            <div class="unit-toggle" id="segSalaryUnit" aria-label="月薪显示单位">
+              <button data-v="yuan" class="active">单位：元</button>
+              <button data-v="wan">单位：万元</button>
+            </div>
+            <button class="btn sm primary" id="btnAddRow">＋ 添加成员</button>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+          <div class="rt-left">
+            <input type="text" class="search-input" id="rosterSearch" placeholder="搜索姓名或部门…" aria-label="搜索花名册">
+            <select class="dept-select" id="rosterDeptFilter" aria-label="按部门筛选"><option value="">全部部门</option></select>
+            <span class="muted" style="font-size:.8rem" id="rosterFilterInfo"></span>
+          </div>
+          <div class="rt-right">
+            <button class="btn sm" data-act="open-import">导入 CSV / 粘贴 Excel</button>
+            <button class="btn sm ghost" id="btnExportJsonInline" title="导出当前花名册与参数">导出参数 JSON</button>
+          </div>
+        </div>
+
+        <div class="table-scroll" style="max-height:560px;overflow-y:auto">
+          <table class="roster-table" id="rosterTable"></table>
+        </div>
+
+        <div class="dept-coef-section" id="deptCoefSection">
+          <div id="deptCoefBox"></div>
+        </div>
+        <datalist id="deptDatalist"></datalist>
+        <div id="importMsgInline" class="muted" style="font-size:.8rem;margin-top:12px"></div>
+      </div>
+
+      <div class="card ws-summary-band" id="ws-summary">
+        <div style="flex:1;min-width:260px">
+          <h3>当前切包与分配结果速览</h3>
+          <p id="wsSummaryText"></p>
+          <div class="dept-mini-chips" id="wsDeptChips"></div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn" data-act="export-csv">导出 CSV 明细</button>
+          <button class="btn primary lg" data-route="results">查看完整测算结果 →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-pager">
+      <button class="pager-link" data-route="overview"><small>返回</small><strong>← 概览</strong></button>
+      <button class="pager-link next" data-route="results"><small>下一步</small><strong>查看测算结果 →</strong></button>
+    </div>
+  </section>
+
+  <!-- ═══════════════ 3. 测算结果页 ═══════════════ -->
+  <section class="page-view container" id="page-results" hidden>
+    <div class="breadcrumb"><button data-route="overview">概览</button><span>/</span><span>测算结果</span></div>
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">ALLOCATION RESULTS</div>
+        <h1>测算结果与计算过程</h1>
+        <p class="lead">先看部门切包汇总，再逐人核对明细。点击部门「切包过程」或任意员工行，可查看完整的权重、取整与尾差计算链路。</p>
+      </div>
+      <div class="page-head-actions">
+        <button class="btn" id="btnExportJson">导出参数备份 JSON</button>
+        <button class="btn primary" id="btnExportCsv">导出 CSV 明细</button>
+      </div>
+    </div>
+
+    <div class="callout" id="ruleDesc" style="margin-bottom:18px"></div>
+    <div id="resultGuardBar" style="margin-bottom:24px"></div>
+
+    <div class="section-head" style="margin-top:8px">
+      <div>
+        <h2 style="font-size:1.15rem">部门奖金汇总</h2>
+        <p>点击「查看过程」核对部门奖金包是怎么切出来的。</p>
+      </div>
+    </div>
+    <div class="dept-summary-grid" id="deptSummaryGrid"></div>
+
+    <div class="card card-pad">
+      <div class="result-toolbar">
+        <div>
+          <h2 style="font-size:1.12rem;font-weight:750">个人奖金明细</h2>
+          <p class="muted" style="font-size:.82rem;margin-top:2px">提示：个人绩效档位 S / A / B / C 在 Lite 中对应默认系数 1.45 / 1.18 / 1.00 / 0.72。</p>
+        </div>
+        <div class="rt-left">
+          <input type="text" class="search-input" id="resultSearch" placeholder="搜索员工或部门…" aria-label="搜索结果明细">
+          <select class="dept-select" id="resultDeptFilter" aria-label="结果按部门筛选"><option value="">全部部门</option></select>
+        </div>
+      </div>
+      <div class="table-scroll" id="resultBox" style="max-height:640px;overflow-y:auto"></div>
+      <p class="muted" style="font-size:.8rem;margin-top:14px;line-height:1.7">
+        关于参数默认值：体验版中的排名首尾系数（个人 1.5→0.5、部门 1.2→0.8）与强制分布档位（20%/30%/30%/20% 对应 1.5/1.2/1.0/0.6）采用标准默认设置。若需自定义档位系数、护栏区间或强制分布比例，请使用 Pro 完整版。
+      </p>
+    </div>
+
+    <div class="upgrade-strip">
+      <div>
+        <h4>需要做「方案 A vs 方案 B」并排差额对比？</h4>
+        <p>把当前方案导出参数 JSON，在 Pro 完整版中一键恢复后继续测算另一套口径，多方案并排对比不用重复录人。</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn sm" data-act="export-json">导出当前参数 JSON</button>
+        <button class="btn soft sm" data-route="pro">了解 Pro 能力 →</button>
+      </div>
+    </div>
+
+    <div class="page-pager">
+      <button class="pager-link" data-route="workspace"><small>调整数据</small><strong>← 返回测算工作台</strong></button>
+      <button class="pager-link next" data-route="guide"><small>延伸阅读</small><strong>规则与使用指南 →</strong></button>
+    </div>
+  </section>
+
+  <!-- ═══════════════ 4. 规则与指南页 ═══════════════ -->
+  <section class="page-view container" id="page-guide" hidden>
+    <div class="breadcrumb"><button data-route="overview">概览</button><span>/</span><span>规则与指南</span></div>
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">GUIDE &amp; RULES</div>
+        <h1>规则与使用指南</h1>
+        <p class="lead">了解四种规则的公式差异、Lite 默认参数、数据导入格式，以及如何在不重录数据的前提下升级到 Pro。</p>
+      </div>
+      <div class="page-head-actions">
+        <button class="btn" id="btnDownloadTpl">下载 CSV 导入模板</button>
+        <button class="btn primary" data-route="workspace">去工作台试试</button>
+      </div>
+    </div>
+
+    <div class="guide-layout">
+      <aside class="card guide-toc" aria-label="指南目录">
+        <div class="gt-title">本页目录</div>
+        <button data-scroll="g-rules">四种分配规则</button>
+        <button data-scroll="g-params">默认参数说明</button>
+        <button data-scroll="g-import">花名册导入格式</button>
+        <button data-scroll="g-trace">计算过程怎么核对</button>
+        <button data-scroll="g-migrate">如何迁移到 Pro</button>
+        <button data-scroll="g-faq">常见问题 FAQ</button>
+      </aside>
+
+      <div class="guide-content">
+        <div class="card guide-sec" id="g-rules">
+          <h2>1. 四种绩效口径对应的分配规则</h2>
+          <p>系统根据「是否有组织绩效」和「是否有个人绩效」自动匹配规则，不需要手动挑选算法。</p>
+          <div class="table-scroll" style="margin-top:14px">
+            <table class="doc-table">
+              <thead><tr><th>组织绩效</th><th>个人绩效</th><th>自动匹配规则</th><th>计奖权重与切包逻辑</th></tr></thead>
+              <tbody>
+                <tr><td>有</td><td>有</td><td>组织切包 → 个人绩效系数</td><td>先按部门组织绩效系数切部门包；个人权重 = 月基本工资 × 个人绩效系数。</td></tr>
+                <tr><td>有</td><td>无</td><td>组织切包 → 个人排名系数</td><td>先按组织绩效切部门包；包内按个人排名线性插值给系数，权重 = 月薪 × 排名系数。</td></tr>
+                <tr><td>无</td><td>有</td><td>全公司池 → 个人绩效系数</td><td>不预切部门包；全公司统一池按「月薪 × 个人绩效系数」占比分配到人，部门列为员工加总。</td></tr>
+                <tr><td>无</td><td>无</td><td>方案一（两级排名）/ 方案二（强制分布）</td><td>方案一先按部门排名切包再按个人排名分配；方案二打破部门全公司排名并按比例强制分档。</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card guide-sec" id="g-params">
+          <h2>2. Lite 默认参数（公开透明）</h2>
+          <p>体验版把规则核心参数固定为标准默认值，保证快速试算口径统一；下列数值直接读取自当前测算引擎：</p>
+          <div id="defaultParamsBox" style="margin-top:14px"></div>
+        </div>
+
+        <div class="card guide-sec" id="g-import">
+          <h2>3. 花名册导入格式</h2>
+          <p>支持两种方式：上传 <b>.csv</b> 文件（自动兼容 UTF-8 与 GBK 编码，Excel 中文导出可直接打开），或在导入弹窗中直接粘贴从 Excel 复制的表格。</p>
+          <div class="code-block">姓名	部门	月基本工资(元)	绩效档位
+张三	销售部	30000	A
+李四	销售部	24000	B
+王五	产品部	28000	S</div>
+          <ul>
+            <li><b>必需列</b>：姓名、部门；表头需包含「姓名」，部门列支持「部门」。</li>
+            <li><b>月薪列</b>：支持「月基本工资(元)」（如 30000）或「月基本工资(万)」（如 3）；若单位写万元请确认表头带「万」。</li>
+            <li><b>绩效档位</b>：支持 S/A/B/C 或 优秀/良好/合格/待改进；留空默认 B。无个人绩效口径下该列会被忽略。</li>
+            <li><b>30 人保护</b>：解析超过 30 人时整批拒绝导入并提示，不会只保留前 30 人导致漏算。</li>
+          </ul>
+          <div style="margin-top:14px"><button class="btn sm" data-act="download-tpl">下载 CSV 模板</button> <button class="btn sm soft" data-act="open-import">打开导入弹窗</button></div>
+        </div>
+
+        <div class="card guide-sec" id="g-trace">
+          <h2>4. 计算过程怎么核对？</h2>
+          <p>每一分钱都能追到来源。打开「测算结果」页：</p>
+          <ul>
+            <li>点击部门卡片上的 <b>「切包过程」</b>：查看原始提取池 A、预算池取整、部门权重占比、切包取整与尾差补足。</li>
+            <li>点击明细表任意 <b>员工所在行</b>：查看个人计奖权重、在部门（或全公司）权重中的占比、理论金额、向下取整、最大余数补差与最终金额。</li>
+          </ul>
+          <p style="margin-top:10px">底层所有运算以当前精度下的最小金额单位（如 1 元或 1 千元对应的整数）计算，因此不会出现「四舍五入后总额差一块钱」的问题。</p>
+        </div>
+
+        <div class="card guide-sec" id="g-migrate">
+          <h2>5. 从 Lite 平滑迁移到 Pro</h2>
+          <div class="migrate-grid" style="margin-top:14px">
+            <div class="step-box card" style="box-shadow:none">
+              <div class="step-no-lg">STEP 1</div>
+              <h3>导出参数 JSON</h3>
+              <p>在工作台或结果页点击「导出参数备份 JSON」，得到包含花名册、部门系数、预算口径与精度的文件。</p>
+            </div>
+            <div class="step-box card" style="box-shadow:none">
+              <div class="step-no-lg">STEP 2</div>
+              <h3>在 Pro 中恢复</h3>
+              <p>打开 Pro 完整版工作台，在「备份 / 恢复」入口选择导入 JSON 文件。</p>
+            </div>
+            <div class="step-box card" style="box-shadow:none">
+              <div class="step-no-lg">STEP 3</div>
+              <h3>无损继续精算</h3>
+              <p>员工、部门、口径与预算参数原样恢复，接着自定义系数、锁定调额或保存多套方案对比。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card guide-sec" id="g-faq">
+          <h2>6. 常见问题 FAQ</h2>
+          <details class="faq" open>
+            <summary>导入的花名册会被上传到服务器吗？</summary>
+            <p>不会。这个网站托管在静态 CDN 上，页面代码下载到浏览器后，所有解析、计算和存储都在本地完成。你可以断网后打开已保存的离线 HTML，功能完全一致。</p>
+          </details>
+          <details class="faq">
+            <summary>为什么刷新页面后数据还在？怎么彻底清空？</summary>
+            <p>浏览器 localStorage 会自动保存你的草稿，方便下次接着改。如需恢复初始状态，点击工作台的「恢复演示数据」；如需彻底清空自己的数据，编辑或删除所有成员，或在浏览器设置中清除该站点的本地存储。</p>
+          </details>
+          <details class="faq">
+            <summary>Lite 没有「多方案对比」，我想比较两种口径怎么办？</summary>
+            <p>你可以切换口径后记录结果页的可用池与人均金额，或用 CSV 导出两套结果用 Excel 对比。若希望在工作台内并排显示每个员工的差额与涨幅，Pro 的「多方案对比」专门解决这个场景。</p>
+          </details>
+          <details class="faq">
+            <summary>算出来的奖金可以直接发工资吗？</summary>
+            <p>测算结果适合方案设计、预算试算和内部复核参考。正式发放前请结合贵司薪酬制度、劳动合同约定、个税与社保政策，由财务与 HR 负责人复核确认。</p>
+          </details>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-pager">
+      <button class="pager-link" data-route="results"><small>返回</small><strong>← 测算结果</strong></button>
+      <button class="pager-link next" data-route="pro"><small>下一页</small><strong>了解 Pro 完整版 →</strong></button>
+    </div>
+  </section>
+
+  <!-- ═══════════════ 5. Pro 介绍页 ═══════════════ -->
+  <section class="page-view container" id="page-pro" hidden>
+    <div class="breadcrumb"><button data-route="overview">概览</button><span>/</span><span>Pro 完整版</span></div>
+    <div class="pro-hero">
+      <div>
+        <span class="badge amber">Pro 完整版 · WorkBuddy 技能包</span>
+        <h2>团队大了、口径多了，<br>用 Pro 把方案做扎实。</h2>
+        <p>适合 HRBP、薪酬负责人、人力咨询顾问：不受 30 人限制，自定义系数与护栏，锁定关键岗位调额，多方案并排看差额，一键导出多 Sheet Excel 发薪底稿。</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:22px">
+          <a class="btn primary" href="mailto:jj_3071@qq.com?subject=%E5%92%A8%E8%AF%A2%E5%A5%96%E9%87%91%E5%88%86%E9%85%8D%E5%B7%A5%E4%BD%9C%E5%8F%B0Pro">邮件咨询 / 获取上架通知</a>
+          <button class="btn" data-act="copy-email">复制联系邮箱</button>
+          <button class="btn ghost" data-route="workspace">继续免费试算 →</button>
+        </div>
+      </div>
+      <div class="price-box">
+        <div class="muted" style="font-size:.8rem">上架定价 · 一次买断</div>
+        <div class="price-num">¥79<small> / 永久使用</small></div>
+        <div style="margin:10px 0 12px"><span class="badge gray"><span class="dot"></span>市场审核与收款开通推进中</span></div>
+        <p class="muted" style="font-size:.76rem;line-height:1.6">当前可在 WorkBuddy 市场搜索「奖金分配工作台Pro」（作者 MoRow观察实验室）查看上架状态，或邮件获取通知。</p>
+      </div>
+    </div>
+
+    <div class="card card-pad">
+      <h2 style="font-size:1.25rem;margin-bottom:6px">Lite 免费版 vs Pro 完整版</h2>
+      <p class="muted" style="font-size:.88rem;margin-bottom:20px">免费版解决「快速试算与规则验证」，Pro 解决「多部门正式方案制定与交付」。</p>
+      <div class="table-scroll">
+        <table class="cmp-table">
+          <thead>
+            <tr>
+              <th>能力维度</th>
+              <th><div class="cmp-col-head"><span>Lite 免费体验版（当前页面）</span><small>在线网页 / 离线 HTML</small></div></th>
+              <th><div class="cmp-col-head"><span>Pro 完整版</span><small>WorkBuddy 付费技能 · 可视化工作台</small></div></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>人数上限</td><td>最多 30 人（超出整批拒绝、提示明确）</td><td><b>不限人数</b>，实测数百人流畅运行，超 200 行自动分页</td></tr>
+            <tr><td>四种绩效口径匹配</td><td>✓ 完整支持</td><td>✓ 完整支持</td></tr>
+            <tr><td>Excel / CSV 批量导入</td><td>CSV 文件导入 + Excel 粘贴</td><td><b>原生 .xlsx 多模板导入</b>、覆盖/合并预览、组织与个人绩效分表导入</td></tr>
+            <tr><td>绩效系数与排名参数</td><td>标准默认值（S/A/B/C = 1.45/1.18/1.00/0.72 等）</td><td><b>自由调整</b>绩效系数、排名首尾、部门排名与强制分布档位比例</td></tr>
+            <tr><td>护栏与手动调额锁定</td><td>不支持</td><td><b>支持</b>护栏区间、指定员工锁定金额、超额按比例自动压缩</td></tr>
+            <tr><td>金额取整精度</td><td>✓ 1 万 / 1 千 / 1 百 / 1 元四档可选</td><td>✓ 1 万 / 1 千 / 1 百 / 1 元四档可选</td></tr>
+            <tr><td>多方案保存与差额对比</td><td>单份本地草稿自动保存</td><td><b>多方案本地保存</b>、并排对比差额/涨幅、对比表导出</td></tr>
+            <tr><td>结果导出格式</td><td>CSV 个人明细 + 参数备份 JSON</td><td><b>多 Sheet Excel</b>（个人明细/部门汇总/参数快照等）+ CSV + 完整备份</td></tr>
+            <tr><td>计算过程追溯</td><td>✓ 部门切包与个人分配逐步追溯</td><td>✓ 同样逐步追溯，支持自定义参数下的完整链路核对</td></tr>
+            <tr><td>撤销与恢复</td><td>本地草稿自动保存 + JSON 导出备份</td><td>30 步撤销栈 + 完整 JSON 备份/恢复</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <div class="section-head"><div><h2>买了 Pro 之后，Lite 里录的数据能带走吗？</h2><p>完全不用重录。参数备份 JSON 是两套版本之间的「通用桥梁」。</p></div></div>
+      <div class="migrate-grid">
+        <div class="card step-box">
+          <div class="step-no-lg">01 · 一键备份</div>
+          <h3>导出当前参数 JSON</h3>
+          <p>Lite 导出的 JSON 完整保留人员、部门、月薪、档位、组织系数、预算基数、提取比例和精度。</p>
+        </div>
+        <div class="card step-box">
+          <div class="step-no-lg">02 · 无损恢复</div>
+          <h3>Pro 内导入恢复</h3>
+          <p>Pro「备份与恢复」直接读取该 JSON，花名册和预算口径原样进入工作台。</p>
+        </div>
+        <div class="card step-box">
+          <div class="step-no-lg">03 · 深度精算</div>
+          <h3>调系数、锁金额、比方案</h3>
+          <p>继续调整默认系数、增删成员或导入更多员工，保存多套方案并排比较。</p>
+        </div>
+      </div>
+      <div style="margin-top:18px"><button class="btn soft" data-act="export-json">先导出一份当前参数 JSON 试试</button></div>
+    </div>
+
+    <div class="section-block card contact-card">
+      <div>
+        <h3 style="font-size:1.08rem;margin-bottom:6px">咨询渠道与团队定制</h3>
+        <p class="muted" style="font-size:.88rem;line-height:1.75">上架进度咨询：<b>jj_3071@qq.com</b>　·　作者：MoRow观察实验室<br>需要内网私有化部署、公司专属分配规则改造、多子公司批量测算？支持企业定制（3,000–15,000 元/单，按需求评估）。</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn primary" href="mailto:jj_3071@qq.com?subject=%E5%92%A8%E8%AF%A2%E5%A5%96%E9%87%91%E5%88%86%E9%85%8D%E5%B7%A5%E4%BD%9C%E5%8F%B0Pro">发邮件咨询</a>
+        <a class="btn" href="https://github.com/RX259ME/morow-bonus-tool" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
+      </div>
+    </div>
+
+    <div class="page-pager">
+      <button class="pager-link" data-route="guide"><small>返回</small><strong>← 规则与指南</strong></button>
+      <button class="pager-link next" data-route="workspace"><small>免费继续使用</small><strong>回到测算工作台 →</strong></button>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer-in">
+    <div>
+      <b style="color:var(--ink)">MoRow观察实验室</b> · 年终奖分配测算器 Lite v1.1<br>
+      <span>本工具结果仅供方案测算与复核参考，正式发放请结合公司制度与财税政策确认。数据仅在本地浏览器处理。</span>
+    </div>
+    <div class="footer-links">
+      <button data-route="overview">概览</button>
+      <button data-route="workspace">测算工作台</button>
+      <button data-route="guide">规则指南</button>
+      <button data-route="pro">Pro 完整版</button>
+      <a href="https://github.com/RX259ME/morow-bonus-tool" target="_blank" rel="noopener">GitHub ↗</a>
+      <a href="mailto:jj_3071@qq.com">联系作者</a>
+    </div>
+  </div>
+</footer>
+
+<!-- 计算过程 / 提示弹窗 -->
+<div class="modal-mask" id="modalMask" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <div class="modal-head"><strong id="modalTitle">计算过程</strong><button class="modal-close-x" id="modalClose" aria-label="关闭弹窗">×</button></div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<!-- 导入花名册专用弹窗 -->
+<div class="modal-mask" id="importMask" role="dialog" aria-modal="true" aria-labelledby="importTitle">
+  <div class="modal import-modal">
+    <div class="modal-head"><strong id="importTitle">导入花名册（最多 30 人）</strong><button class="modal-close-x" id="importClose" aria-label="关闭导入弹窗">×</button></div>
+    <div class="modal-body">
+      <div class="import-drop">
+        <h4>上传 CSV 文件</h4>
+        <p>支持 UTF-8 / GBK 编码的 .csv 文件。导入会<b>覆盖</b>当前花名册（仅在本机浏览器生效）。</p>
+        <button class="btn primary" id="btnCsvImport">选择 CSV 文件</button>
+        <input type="file" id="fileCsv" accept=".csv,.txt,text/csv" style="display:none">
+        <div style="margin-top:12px"><button class="btn sm ghost" data-act="download-tpl">先下载 CSV 导入模板</button></div>
+      </div>
+
+      <div class="divider-text">或者：直接从 Excel 复制并粘贴</div>
+      <p class="muted" style="font-size:.82rem;margin-bottom:8px">列顺序建议：姓名、部门、月基本工资(元)、绩效档位（选填）。第一行带表头也能自动识别。</p>
+      <textarea class="paste-box" id="taPaste" placeholder="姓名	部门	月基本工资(元)	绩效档位&#10;张三	销售部	30000	A&#10;李四	销售部	24000	B"></textarea>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap">
+        <span class="muted" style="font-size:.78rem">不会静默截断超过 30 人的名单。</span>
+        <button class="btn primary" id="btnApplyPaste">解析并应用花名册</button>
+      </div>
+      <div id="importMsg" class="import-msg"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn ghost sm" id="btnFillSamplePaste">填入示例文本</button>
+      <button class="btn sm" id="btnImportDone">完成并返回</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-lite" id="toastBox" role="status" aria-live="polite"></div>
+
+<script>/*__BOOT_DATA__*/</script>
+<script>
+(function(){
+/*__CORE_JS__*/
+
+/*__LITE_JS__*/
+})();
+</script>
+</body>
+</html>

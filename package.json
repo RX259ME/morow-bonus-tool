@@ -1,0 +1,10 @@
+{
+  "name": "morow-bonus-tool",
+  "version": "1.1.0",
+  "private": false,
+  "description": "年终奖分配测算器 Lite — MoRow观察实验室免费体验版",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "license": "SEE LICENSE IN LICENSE"
+}
