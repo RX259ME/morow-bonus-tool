@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>年终奖分配测算器 - MoRow观察实验室</title>
+<style>
+
+:root{
+  --paper:#f4f5f1; --white:#fff; --ink:#1a2c29; --muted:#526561; --faint:#82948f;
+  --line:#d3ddd6; --line-strong:#b9cac0; --green:#205a47; --green-deep:#173d31;
+  --pale:#e8f0e7; --amber:#aa6128; --red:#b8423b; --down:#267a5e;
+  --shadow:0 8px 26px #1d3a2d0c; --r:12px;
+  font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
+  font-size:16px; color:var(--ink); background:var(--paper);
+}
+*{box-sizing:border-box}
+body{margin:0;line-height:1.55}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #87b6a0;outline-offset:2px}
+h1,h2,h3,h4,p{margin:0;text-wrap:pretty}
+small{font-size:.76rem}
+.num{font-family:ui-monospace,"SF Mono",Consolas,monospace;font-variant-numeric:tabular-nums}
+.up{color:var(--red)} .down{color:var(--down)}
+.muted{color:var(--muted)} .faint{color:var(--faint)}
+.spacer{flex:1}
+
+header{background:var(--green-deep);color:#f2f8f2}
+.head-in{max-width:1360px;margin:auto;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.entry{display:inline-flex;align-items:center;gap:8px;background:transparent;border:1px solid #4b7d68;color:#e6f2e9;border-radius:9px;padding:9px 14px;text-decoration:none;font-size:.9rem;font-weight:650;transition:.16s}
+.entry:hover{background:#ffffff14;border-color:#9fc4ae}
+.entry .arrow{font-size:.95rem;opacity:.75}
+.entry .tag{font-size:.68rem;color:#a9d2b9;font-weight:500}
+.brand{font-size:.95rem;letter-spacing:.06em;color:#e5f1e8;font-weight:700;text-align:center}
+.brand small{display:block;font-size:.68rem;letter-spacing:.08em;color:#9dc5ab;font-weight:500;margin-top:2px}
+
+.nav{background:var(--white);border-bottom:1px solid var(--line)}
+.nav-in{max-width:1360px;margin:auto;padding:9px 24px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.view-tabs{display:flex;gap:4px;background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:3px}
+.view-tabs button{border:0;background:transparent;border-radius:6px;padding:7px 15px;font-size:.86rem;color:var(--muted);font-weight:600}
+.view-tabs button.active{background:var(--green);color:#fff;font-weight:750}
+.nav-meta{font-size:.78rem;color:var(--muted);margin-left:4px}
+.select{border:1px solid var(--line-strong);border-radius:8px;padding:6px 10px;background:var(--white);font-size:.82rem;width:auto}
+.status-bar{background:#eef3ee;border-bottom:1px solid #dce6de;font-size:.74rem;color:var(--muted)}
+.status-in{max-width:1360px;margin:auto;padding:5px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+main{max-width:1360px;margin:auto;padding:20px 24px 80px}
+.page-title{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.page-title h1{font-size:clamp(1.4rem,2.3vw,1.85rem);letter-spacing:-.03em}
+.card{background:var(--white);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.sec-title{font-size:.95rem;font-weight:750;display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.sec-title .idx{font-size:.72rem;color:var(--green);background:var(--pale);border-radius:5px;padding:2px 6px}
+.hr{height:1px;background:var(--line);margin:14px 0}
+.btn{border:1px solid var(--line-strong);background:var(--white);border-radius:8px;padding:7px 13px;font-size:.84rem;font-weight:600}
+.btn:hover:not(:disabled){background:var(--paper)}
+.btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+.btn.primary:hover:not(:disabled){background:var(--green-deep)}
+.btn.danger{border-color:#e5b8b4;color:var(--red)}
+.btn.danger:hover:not(:disabled){background:#fdf1f0}
+.btn.sm{padding:5px 10px;font-size:.78rem}
+.btn.xs{padding:3px 8px;font-size:.73rem;border-radius:6px}
+.badge{display:inline-block;border-radius:6px;padding:3px 9px;font-size:.74rem;font-weight:700;background:var(--pale);color:var(--green)}
+.badge.gray{background:var(--paper);color:var(--muted);border:1px solid var(--line)}
+.badge.amber{background:#fbf1e6;color:var(--amber);border:1px solid #edd6bd}
+.callout{border:1px solid #c9ddd1;background:var(--pale);border-radius:9px;padding:11px 14px;font-size:.84rem;color:var(--green-deep)}
+.callout.warn{border-color:#ecd3b5;background:#fdf6ec;color:#6d441c}
+
+/* 提取公式 */
+.pool-band{padding:16px 22px;margin-bottom:14px}
+.pool-formula{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:.92rem}
+.pool-formula .box{background:var(--paper);border:1px solid var(--line-strong);border-radius:9px;padding:7px 11px;display:flex;align-items:center;gap:7px}
+.pool-formula .box select{border:0;background:transparent;font-weight:700;font-size:.9rem;color:var(--green);padding:0;width:auto}
+.pool-formula .box input{width:104px;border:0;background:transparent;padding:0;font-size:1.12rem;font-weight:800;color:var(--green);text-align:right}
+.pool-formula .box input.rate{width:64px}
+.pool-formula .box small{color:var(--muted);white-space:nowrap}
+.pool-formula .op{font-size:1.15rem;font-weight:700;color:var(--amber)}
+.pool-formula .eq{font-size:1.15rem;font-weight:700;color:var(--muted)}
+.pool-formula .result{font-size:1.45rem;font-weight:800;color:var(--green)}
+.pool-sub{margin-top:10px;font-size:.78rem;color:var(--faint);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* 分配链路 */
+.flow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap;background:var(--green-deep);color:#eaf4ea;border-radius:var(--r);padding:14px 18px;margin-bottom:14px;font-size:.84rem}
+.flow .node{background:#ffffff12;border:1px solid #ffffff24;border-radius:8px;padding:8px 12px;min-width:140px;flex:1}
+.flow .node small{display:block;color:#a9d2b9;font-size:.7rem;margin-bottom:2px}
+.flow .node b{font-weight:700;color:#f2f8f2}
+.flow .node[data-flow-act]{cursor:pointer;transition:background .15s,border-color .15s}
+.flow .node[data-flow-act]:hover{background:#ffffff24;border-color:#ffffff66}
+.flow .arw{display:flex;align-items:center;padding:0 9px;color:#8ec5a2;font-weight:800;font-size:1.1rem}
+
+.step-card{margin-bottom:14px;overflow:hidden}
+.step-head{padding:13px 20px 10px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.step-head h2{font-size:1rem}
+.step-head .meta{font-size:.8rem;color:var(--muted)}
+.toolbar-line{padding:10px 16px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.8rem}
+.toolbar-line input,.toolbar-line select{width:auto;padding:5px 9px;font-size:.8rem}
+.note-line{padding:8px 16px 0;font-size:.78rem;color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+th{text-align:left;font-weight:700;color:var(--muted);background:#f7f9f6;padding:9px 16px;border-bottom:1px solid var(--line);white-space:nowrap;font-size:.77rem}
+td{padding:8px 16px;border-bottom:1px solid #edf1ec;vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#fafcf9}
+td.r,th.r{text-align:right}
+tfoot td{background:#f4f8f3;font-weight:750;border-top:1px solid var(--line);border-bottom:0}
+tr.co-row td{background:#fbfdfb}
+input.cell-in{width:84px;padding:4px 7px;font-size:.83rem;text-align:right;border:1px solid var(--line);border-radius:6px;background:#fff}
+input.cell-in:hover,input.cell-in:focus{border-color:var(--green);background:#fff}
+select.cell-sel{width:auto;min-width:76px;padding:4px 6px;font-size:.8rem;border:1px solid var(--line);border-radius:6px}
+
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:11px;margin-bottom:15px}
+.kpi{padding:13px 15px}
+.kpi .k{font-size:.75rem;color:var(--muted)}
+.kpi .v{font-size:1.4rem;font-weight:800;letter-spacing:-.03em;margin-top:2px;line-height:1.2}
+.kpi .s{font-size:.72rem;color:var(--faint);margin-top:4px}
+.dept-board{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;align-items:stretch}
+.dept-col{display:flex;flex-direction:column;overflow:hidden;transition:.16s}
+.dept-col.focus{border-color:var(--green);box-shadow:0 0 0 3px #205a4716}
+.dept-head{padding:13px 15px 11px;border-bottom:1px solid var(--line)}
+.dept-head .dh-top{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.dept-head h3{font-size:1rem}
+.dept-head .big{font-size:1.7rem;font-weight:800;color:var(--green-deep);letter-spacing:-.03em;line-height:1.25;margin-top:5px}
+.dept-head .big small{font-size:.8rem;font-weight:600;color:var(--muted)}
+.dept-stats{display:flex;gap:14px;font-size:.77rem;color:var(--muted);margin-top:4px;flex-wrap:wrap}
+.dept-stats b{color:var(--ink)}
+.grades{display:flex;gap:5px;margin-top:9px;align-items:center;flex-wrap:wrap;min-height:20px}
+.grade-chip{font-size:.7rem;background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:2px 6px;color:var(--muted)}
+.grade-chip b{color:var(--ink)}
+.bar{height:5px;background:var(--paper);border-radius:4px;margin-top:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green);border-radius:4px}
+.dept-people{padding:6px 12px;flex:1;background:#fcfdfb;max-height:520px;overflow-y:auto}
+.person{display:flex;align-items:center;gap:7px;padding:7px 2px;border-bottom:1px solid #edf1ec;font-size:.8rem}
+.person:last-child{border-bottom:0}
+.person .pn{flex:1;min-width:0}
+.person .pn b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.person .pn small{color:var(--faint);font-size:.69rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.person .amt input{width:86px;text-align:right;border:1px solid transparent;background:transparent;border-radius:5px;padding:2px 4px;font-weight:800;color:var(--green-deep);font-family:ui-monospace,Consolas,monospace;font-size:.83rem}
+.person .amt input:hover,.person .amt input:focus{border-color:var(--line-strong);background:#fff}
+.dept-foot{background:var(--pale);border-top:1px solid #cfe0d3;padding:10px 15px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.dept-foot .avg{font-size:.74rem;color:var(--green);font-weight:650}
+.dept-foot .total{font-size:1.05rem;font-weight:800;color:var(--green-deep)}
+.judge{margin-top:14px;padding:13px 16px;font-size:.84rem;color:var(--green-deep)}
+
+/* drawer & modal */
+.scrim{position:fixed;inset:0;background:#12241c55;z-index:60;display:none}
+.scrim.open{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(480px,100vw);background:var(--white);z-index:61;box-shadow:0 18px 50px #1d3a2d26;transform:translateX(102%);transition:transform .22s ease;display:flex;flex-direction:column}
+.drawer.wide{width:min(760px,100vw)}
+.drawer.open{transform:translateX(0)}
+.drawer-head{padding:14px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.drawer-head strong{font-size:.98rem}
+.drawer-body{padding:18px 20px;overflow:auto;flex:1}
+
+.modal-mask{position:fixed;inset:0;background:#12241c66;z-index:70;display:none;align-items:center;justify-content:center;padding:24px}
+.modal-mask.open{display:flex}
+.modal{background:var(--white);border-radius:14px;box-shadow:0 24px 70px #0d201838;width:min(1100px,96vw);max-height:90vh;display:flex;flex-direction:column;overflow:hidden}
+.modal.small{width:min(540px,94vw)}
+.modal-head{padding:15px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.modal-head strong{font-size:1rem}
+.modal-body{padding:18px 22px;overflow:auto}
+.modal-foot{padding:12px 22px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap;background:#fafcf9}
+
+.clickable-row{cursor:pointer;transition:background .12s}
+.clickable-row:hover td{background:#f2f7f0}
+.click-amt{color:var(--green);font-weight:700;border-bottom:1px dashed var(--green);cursor:pointer}
+.lock-tag{display:inline-block;font-size:.68rem;background:#fbf1e6;color:var(--amber);border-radius:4px;padding:1px 5px;margin-left:4px;vertical-align:middle}
+.calc-step{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px;background:#fff}
+.calc-step h4{margin:0 0 8px;font-size:.9rem;color:var(--green-deep);display:flex;align-items:center;gap:8px}
+.calc-step .step-no{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--green);color:#fff;font-size:.76rem;flex:none}
+.calc-line{font-size:.82rem;line-height:1.75;padding:5px 0;border-bottom:1px dashed #eef2ed}
+.calc-line:last-child{border-bottom:none}
+.calc-sub{font-size:.77rem;color:var(--muted);line-height:1.7;padding:2px 0 7px;border-bottom:1px dashed #eef2ed;word-break:break-word}
+.w-detail{margin:2px 0 8px}
+.w-detail summary{cursor:pointer;font-size:.79rem;color:var(--green-deep);font-weight:600;padding:5px 0;user-select:none}
+.w-scroll{max-height:230px;overflow:auto;border:1px solid var(--line);border-radius:6px;margin:4px 0 8px}
+.w-scroll table{margin:0}
+.w-scroll thead th{position:sticky;top:0;background:var(--paper);z-index:2}
+.calc-result{margin-top:10px;padding:10px 12px;background:var(--pale);border-radius:8px;font-weight:700;color:var(--green-deep);font-size:.95rem;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+table.calc-mini{font-size:.78rem;min-width:0}
+table.calc-mini th,table.calc-mini td{padding:6px 8px}
+tr.hl-row td{background:var(--pale)}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--green-deep);color:#f2f8f2;padding:10px 18px;border-radius:9px;font-size:.86rem;z-index:95;opacity:0;pointer-events:none;transition:.22s;max-width:88vw;text-align:center;box-shadow:0 8px 24px #0003}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.mech-row{display:grid;grid-template-columns:112px minmax(0,1fr) 48px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #edf1ec;font-size:.84rem}
+.mech-row .v{text-align:right;font-weight:800;color:var(--green)}
+.mech-group{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}
+.mech-group .lbl{font-size:.88rem;font-weight:700}
+.imp-line{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}
+.status-dot{font-size:.76rem;color:var(--faint)}
+.status-dot.ok{color:var(--green);font-weight:650}
+.field-label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+input[type=text],input[type=number],select,textarea{width:100%;border:1px solid var(--line-strong);border-radius:8px;padding:7px 10px;background:var(--white);font-size:.88rem}
+input[type=range]{width:100%;accent-color:var(--green)}
+textarea.mono{font-family:ui-monospace,Consolas,monospace;font-size:.8rem;line-height:1.7;min-height:190px}
+.err{color:var(--red);font-size:.8rem;margin-top:8px;white-space:pre-line;line-height:1.6}
+.ok-msg{color:var(--green);font-size:.8rem;margin-top:8px;white-space:pre-line}
+.back-link{border:0;background:transparent;color:var(--green);font-weight:650;font-size:.82rem;padding:0;margin-bottom:12px;cursor:pointer}
+select.ctl-sm{width:112px}
+.rank-cell{display:flex;align-items:center;gap:8px}
+.rank-no{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;border-radius:6px;background:var(--pale);color:var(--green-deep);font-family:ui-monospace,Consolas,monospace;font-weight:800;font-size:.85rem}
+.rank-arrows{display:inline-flex;gap:4px}
+.rk-arrow{width:28px;height:28px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--green-deep);font-size:1rem;font-weight:800;line-height:1;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.rk-arrow:hover:not(:disabled){background:var(--green);border-color:var(--green);color:#fff}
+.rk-arrow:disabled{opacity:.3;cursor:not-allowed}
+.rk-coef-badge{display:inline-block;font-family:ui-monospace,Consolas,monospace;font-weight:750;font-size:.82rem;background:var(--pale);color:var(--green);border-radius:5px;padding:3px 8px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.empty-box{text-align:center;padding:48px 20px;color:var(--muted)}
+.empty-box h2{color:var(--ink);margin-bottom:8px}
+.radio-cards{display:grid;gap:8px;margin:10px 0}
+.radio-card{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:9px;padding:10px 12px;cursor:pointer}
+.radio-card.sel{border-color:var(--green);background:var(--pale)}
+.help-body h3{font-size:.95rem;color:var(--green-deep);margin:16px 0 6px}
+.help-body h3:first-child{margin-top:0}
+.help-body p,.help-body li{font-size:.85rem;line-height:1.75;color:var(--ink)}
+.help-body ul{margin:4px 0;padding-left:20px}
+.code-chip{font-family:ui-monospace,Consolas,monospace;font-size:.78rem;background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+
+@media(max-width:1100px){.kpis,.kpis.k4{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-3{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.kpis,.kpis.k4,.grid-2,.grid-3{grid-template-columns:1fr}.head-in{flex-wrap:wrap}.flow .arw{padding:4px}.modal-mask{padding:8px}th,td{padding:7px 9px}}
+@media(prefers-reduced-motion:reduce){*{transition:none !important}}
+@media print{header .entry,.nav,.status-bar,.drawer,.modal-mask,.scrim,.toast,.toolbar-line{display:none !important}body{background:#fff}.card{box-shadow:none;break-inside:avoid}}
+
+.lite-wrap{max-width:1280px;margin:0 auto;padding:18px 20px 48px}
+.lite-grid{display:grid;grid-template-columns:400px 1fr;gap:16px;align-items:start}
+@media(max-width:980px){.lite-grid{grid-template-columns:1fr}}
+.seg-group{display:inline-flex;background:#edf2ed;border-radius:9px;padding:3px;gap:2px}
+.seg-group button{border:0;background:transparent;border-radius:7px;padding:6px 14px;font-size:.84rem;font-weight:600;color:var(--muted)}
+.seg-group button.active{background:var(--green);color:#fff;box-shadow:0 1px 3px rgba(20,50,35,.2)}
+.seg-group.sm button{padding:4px 10px;font-size:.76rem}
+.field-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;font-size:.86rem}
+.field-row label{min-width:76px;color:var(--muted);font-size:.82rem}
+.lite-input{border:1px solid var(--line-strong);border-radius:7px;padding:6px 9px;background:#fff;width:110px;font-size:.86rem}
+select.lite-input{width:auto}
+.dept-coef-chip{display:inline-flex;align-items:center;gap:5px;background:#f2f6f1;border:1px solid var(--line);border-radius:7px;padding:4px 8px;font-size:.78rem;margin:2px 4px 2px 0}
+.dept-coef-chip input{width:58px;border:1px solid var(--line);border-radius:5px;padding:2px 4px;font-size:.78rem}
+.roster-edit-tbl{width:100%;font-size:.78rem}
+.roster-edit-tbl th{position:static;font-size:.72rem;padding:6px}
+.roster-edit-tbl td{padding:4px 5px}
+.roster-edit-tbl input,.roster-edit-tbl select{width:100%;border:1px solid #d8e1da;border-radius:5px;padding:3px 5px;font-size:.78rem;background:#fff}
+.roster-edit-tbl .sal-in{width:76px}
+.icon-del{border:0;background:#f8eceb;color:#a8403a;border-radius:5px;width:24px;height:24px;line-height:1;cursor:pointer}
+.banner-free{background:#eef5ee;border:1px solid #cfe3d0;color:#2c563c;border-radius:10px;padding:10px 14px;font-size:.82rem;margin-bottom:14px;line-height:1.6}
+.tag-lite{display:inline-block;background:#e5f1e6;color:#205a47;border-radius:6px;padding:2px 8px;font-size:.74rem;font-weight:600;margin-right:6px}
+textarea.paste-box{width:100%;height:96px;border:1px solid var(--line-strong);border-radius:8px;padding:8px;font-size:.78rem;font-family:inherit;resize:vertical}
+.toast-lite{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#173d31;color:#fff;padding:10px 18px;border-radius:9px;font-size:.85rem;z-index:200;box-shadow:0 8px 24px rgba(0,0,0,.2);display:none}
+tr.clickable{cursor:pointer}tr.clickable:hover td{background:#f4f9f4}
+</style>
+</head>
+<body>
+<header>
+  <div class="head-in">
+    <div class="brand" style="text-align:left">年终奖分配测算器<small>FREE LITE · 奖金规则快速验证与体验</small></div>
+    <div style="font-size:.8rem;color:#cfe5d5">单文件离线运行 · 花名册只在你的浏览器处理</div>
+  </div>
+</header>
+<div class="lite-wrap">
+  <div class="banner-free">
+    <b>体验版说明</b>：本测算器免费使用，支持最多 <b>30 人</b>快速测算、查看部门/个人计算过程、导出 CSV 明细。数据全程在你的浏览器本地计算，不联网、不上传。<br>
+    需要数百人批量 Excel 导入导出、手动调额锁定、多方案差额对比、自定义排名系数与多 Sheet 发薪明细？可导出底部「参数备份 JSON」，在完整版《奖金分配工作台 Pro》中一键恢复继续精算。
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="sec-title" style="margin-bottom:10px">1. 选择绩效口径（系统自动匹配分配规则）</div>
+    <div class="field-row">
+      <label>组织绩效</label>
+      <div class="seg-group" id="segOrg"><button data-v="1">有组织绩效</button><button data-v="0">无组织绩效</button></div>
+      <span style="width:14px"></span>
+      <label style="min-width:auto">个人绩效</label>
+      <div class="seg-group" id="segInd"><button data-v="1">有个人绩效</button><button data-v="0">无个人绩效</button></div>
+    </div>
+    <div class="field-row" id="rowScheme00" style="display:none">
+      <label>双无方案</label>
+      <div class="seg-group sm" id="segScheme"><button data-v="twoRank">方案一：部门排名 → 个人排名</button><button data-v="forcedDist">方案二：全公司强制分布</button></div>
+    </div>
+    <div class="field-row">
+      <label>预算口径</label>
+      <select class="lite-input" id="selBasis"></select>
+      <input type="number" class="lite-input" id="inpBasisVal" step="1" min="0" style="width:120px"> <span class="muted">万元</span>
+      <span class="muted">× 提取比例</span><input type="number" class="lite-input" id="inpBasisRate" step="0.1" min="0" max="100" style="width:76px"> <span class="muted">%</span>
+      <span class="muted">金额精度</span>
+      <select class="lite-input" id="selPrecision">
+        <option value="wan">按万元取整（1万）</option>
+        <option value="wan01">精确到千元（0.1万）</option>
+        <option value="wan001">精确到百元（0.01万）</option>
+        <option value="yuan">精确到元（1元）</option>
+      </select>
+    </div>
+    <div class="kpis k4" id="kpiBox" style="margin-top:8px"></div>
+  </div>
+
+  <div class="lite-grid">
+    <div>
+      <div class="card" style="margin-bottom:16px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap">
+          <div class="sec-title">2. 花名册（<span id="cntLabel">0</span>/30 人）</div>
+          <div>
+            <button class="btn" id="btnDemo" style="font-size:.76rem;padding:4px 9px">载入演示</button>
+            <button class="btn" id="btnAddRow" style="font-size:.76rem;padding:4px 9px">+ 加一人</button>
+          </div>
+        </div>
+        <div class="field-row" style="margin-bottom:6px"><label>月薪单位</label>
+          <div class="seg-group sm" id="segSalaryUnit"><button data-v="yuan" class="active">元</button><button data-v="wan">万元</button></div>
+          <span class="muted" style="font-size:.72rem">仅切换输入框显示单位，实际月薪不变</span>
+        </div>
+        <div class="table-wrap" style="max-height:420px;overflow:auto;border-radius:8px;border:1px solid var(--line)">
+          <table class="roster-edit-tbl" id="rosterTable"></table>
+        </div>
+        <div id="deptCoefBox" style="margin-top:10px"></div>
+      </div>
+
+      <div class="card">
+        <div class="sec-title" style="margin-bottom:8px">3. 批量粘贴 / 导入 CSV</div>
+        <div class="muted" style="font-size:.76rem;margin-bottom:6px">直接从 Excel 复制含表头的列粘贴：姓名、部门、月基本工资(元)（或月基本工资(万)）、绩效档位（优秀/良好/合格/待改进 或 S/A/B/C，选填）。</div>
+        <textarea class="paste-box" id="taPaste" placeholder="姓名	部门	月基本工资(元)	绩效档位&#10;张三	销售部	30000	A&#10;李四	销售部	24000	B"></textarea>
+        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+          <button class="btn primary" id="btnApplyPaste" style="font-size:.8rem">应用粘贴花名册</button>
+          <button class="btn" id="btnCsvImport" style="font-size:.8rem">导入 CSV 文件</button>
+          <input type="file" id="fileCsv" accept=".csv,.txt,text/csv" style="display:none">
+        </div>
+        <div id="importMsg" style="font-size:.76rem;margin-top:8px"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+        <div>
+          <div class="sec-title">4. 测算结果 <span class="muted" style="font-weight:400;font-size:.78rem">（点击部门或个人行查看计算过程）</span></div>
+          <div class="muted" style="font-size:.78rem;margin-top:4px" id="ruleDesc"></div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn" id="btnExportCsv" style="font-size:.8rem">导出 CSV 明细</button>
+          <button class="btn" id="btnExportJson" style="font-size:.8rem">导出参数备份 JSON</button>
+        </div>
+      </div>
+      <div class="table-wrap" id="resultBox"></div>
+      <div class="muted" style="font-size:.75rem;margin-top:10px;line-height:1.6">
+        提示：体验版的「个人绩效系数 S/A/B/C = 1.45/1.18/1.00/0.72」、排名首尾系数与强制分布档位均采用标准默认参数。若需调整这些参数、自定义强制分布档位或做部门排名系数切包微调，请使用完整版。
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-mask" id="modalMask">
+  <div class="modal">
+    <div class="modal-head"><strong id="modalTitle">计算过程</strong><button class="btn" id="modalClose">关闭</button></div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+<div class="toast-lite" id="toastBox"></div>
+<script>window.__BONUS_NS__="morow_public_web";window.__BONUS_INITIAL_STATE__=null;</script>
+<script>
+/* ════════════════════════════════════════════════════════════════
+   奖金分配工作台 · 核心数据与计算引擎（纯函数，无副作用）
+   金额内部以「最小单位整数」运算（unitUnits），保证任意精度下总额守恒。
+   ════════════════════════════════════════════════════════════════ */
+const APP_SCHEMA = 1;
+const EPS = 1e-9;
+const PERF_COEF = { S: 1.45, A: 1.18, B: 1.00, C: 0.72 };
+const GRADE_ORDER = { S: 0, A: 1, B: 2, C: 3 };
+const LS_NS = String((typeof window !== 'undefined' && window.__BONUS_NS__) || 'default').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 64) || 'default';
+const LS_DRAFT = 'bonusTool.v1.' + LS_NS + '.draft';
+const LS_SCHEMES = 'bonusTool.v1.' + LS_NS + '.schemes';
+
+const UNITS = {
+  wan:     { key: 'wan',     wan: 1,      dec: 0, yuan: 10000, label: '1 万元',           short: '按万元取整（1万）' },
+  wan01:   { key: 'wan01',   wan: 0.1,    dec: 1, yuan: 1000,  label: '0.1 万元（1千元）', short: '精确到千元（0.1万）' },
+  wan001:  { key: 'wan001',  wan: 0.01,   dec: 2, yuan: 100,   label: '0.01 万元（百元）', short: '精确到百元（0.01万）' },
+  yuan:    { key: 'yuan',    wan: 0.0001, dec: 4, yuan: 1,     label: '1 元',             short: '精确到元（1元）' }
+};
+
+const BASIS_OPTIONS = [
+  { key: 'revenue', label: '总营业额', unit: '万元' },
+  { key: 'sales', label: '销售收入', unit: '万元' },
+  { key: 'profit', label: '盈利（净利润）', unit: '万元' },
+  { key: 'gross', label: '毛利', unit: '万元' }
+];
+
+const RULES = {
+  '1|1': { id: 'orgThenInd', label: '按组织绩效分配部门包 → 按个人绩效系数分配个人', short: '组织分部门包 · 个人绩效系数',
+    desc: '按照组织绩效（各部门组织绩效系数）分配部门奖金包，再按个人绩效系数在部门包内分配个人奖金（计奖权重 = 月基本工资 × 个人绩效系数）。',
+    poolByOrg: true, splitDept: 'orgCoef', person: 'basePc', deptCoefInPerson: false },
+  '1|0': { id: 'orgThenRank', label: '按组织绩效系数分部门包 → 排名系数×月基本工资', short: '组织分部门包 · 排名系数',
+    desc: '先按组织绩效系数分配部门奖金包，个人奖金再按部门内个人排名给定的奖金系数计算：个人奖金按「月基本工资 × 排名系数」在所属部门包内分配。',
+    poolByOrg: true, splitDept: 'orgCoef', person: 'rankBase', deptCoefInPerson: false },
+  '0|1': { id: 'indCoefSalary', label: '个人绩效系数 × 工资基数', short: '个人绩效系数 × 工资基数',
+    desc: '无组织绩效，不预切部门包；个人奖金按「个人绩效系数 × 工资基数（月基本工资）」确定计奖权重，从基准奖金包 A 中按权重占比分配（合计等于可用池）。',
+    poolByOrg: false, splitDept: 'none', person: 'basePc', deptCoefInPerson: false },
+  '0|0': null
+};
+const SCHEME_00 = [
+  { id: 'twoRank', label: '方案一：先部门排名定部门系数，再个人排名定个人系数', short: '方案一 · 部门排名→个人排名',
+    desc: '先按部门排名给出部门奖金系数并切出部门奖金包，再按部门内个人排名给出个人奖金系数，个人奖金 = 月基本工资 × 个人排名系数（在所属部门包内分配）。',
+    poolByOrg: false, splitDept: 'deptRankCoef', person: 'rankBase', deptCoefInPerson: false },
+  { id: 'forcedDist', label: '方案二：打破部门全公司排名，按排名强制分布给系数', short: '方案二 · 全公司排名强制分布',
+    desc: '不按部门分包，将不同部门员工放在一起全公司统一排名，按名次强制分布区间给出奖金系数，个人奖金 = 月基本工资 × 强制分布系数（在统一池内分配）。',
+    poolByOrg: false, splitDept: 'none', person: 'forcedCoef', deptCoefInPerson: false }
+];
+
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const sum = a => a.reduce((x, y) => x + y, 0);
+const num = (n, d = 1) => Number(n || 0).toFixed(d);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const clone = x => JSON.parse(JSON.stringify(x));
+
+let _uidSeq = 1;
+function uid(prefix = 'p') {
+  _uidSeq += 1;
+  return prefix + Date.now().toString(36) + _uidSeq.toString(36) + Math.floor(Math.random() * 1296).toString(36);
+}
+function unitOf(st) { return UNITS[st.precision] || UNITS.wan; }
+function wanFromUnits(units, st) { const u = unitOf(st); return Math.round(units * u.yuan) / 10000; }
+function yuanFromUnits(units, st) { const u = unitOf(st); return Math.round(units * u.yuan); }
+function fmtWanU(units, st) {
+  const u = unitOf(st);
+  let s = (yuanFromUnits(units, st) / 10000).toFixed(u.dec);
+  if (u.dec > 0 && s.indexOf('.') >= 0) s = s.replace(/0+$/, '').replace(/\.$/, '');
+  return s;
+}
+function fmtWanNum(w, dec = 4) {
+  let s = Number(w || 0).toFixed(dec);
+  if (s.indexOf('.') >= 0) s = s.replace(/0+$/, '').replace(/\.$/, '');
+  return s;
+}
+function fmtYuanStr(y) { return Math.round(y || 0).toLocaleString('zh-CN'); }
+function fmtU(units, st) { return `¥${fmtWanU(units, st)} 万`; }
+/* 最小单位个数的人类可读表达：1 万元精度 → “1 万元”；1 元精度 → “20 元” */
+function fmtUnitCount(nUnits, st) {
+  const u = unitOf(st);
+  if (u.yuan === 1) return `${Math.round(nUnits)} 元`;
+  return `${fmtWanNum(nUnits * u.wan, 4)} 万元`;
+}
+
+function defaultDeptRanks(people, depts) {
+  const rank = {};
+  depts.forEach(d => {
+    rank[d] = people.filter(p => p.dept === d)
+      .sort((a, b) => (GRADE_ORDER[a.grade] ?? 3) - (GRADE_ORDER[b.grade] ?? 3) || b.salary - a.salary)
+      .map(p => p.id);
+  });
+  return rank;
+}
+
+function makeDemoPeople() {
+  return [
+    { id: 'p1', name: '林岚', dept: '销售部', role: '销售总监', grade: 'A', coef: null, salary: 3.8 },
+    { id: 'p2', name: '周凯', dept: '销售部', role: '大客户经理', grade: 'S', coef: null, salary: 3.2 },
+    { id: 'p3', name: '许诺', dept: '销售部', role: '销售专员', grade: 'B', coef: null, salary: 1.8 },
+    { id: 'p4', name: '陈默', dept: '产品技术部', role: '技术负责人', grade: 'S', coef: null, salary: 4.5 },
+    { id: 'p5', name: '沈知', dept: '产品技术部', role: '架构师', grade: 'A', coef: null, salary: 3.8 },
+    { id: 'p6', name: '顾言', dept: '产品技术部', role: '产品经理', grade: 'A', coef: null, salary: 3.2 },
+    { id: 'p7', name: '罗成', dept: '产品技术部', role: '研发工程师', grade: 'B', coef: null, salary: 2.4 },
+    { id: 'p8', name: '苏晴', dept: '客户成功部', role: '客户成功主管', grade: 'A', coef: null, salary: 2.8 },
+    { id: 'p9', name: '何舟', dept: '客户成功部', role: '客户成功经理', grade: 'B', coef: null, salary: 2.0 },
+    { id: 'p10', name: '唐悦', dept: '客户成功部', role: '客户成功经理', grade: 'A', coef: null, salary: 2.2 },
+    { id: 'p11', name: '叶青', dept: '职能部', role: '财务主管', grade: 'A', coef: null, salary: 2.6 },
+    { id: 'p12', name: '郑一', dept: '职能部', role: '行政专员', grade: 'B', coef: null, salary: 1.5 }
+  ];
+}
+
+function makeDefaultState() {
+  const people = makeDemoPeople();
+  const depts = ['销售部', '产品技术部', '客户成功部', '职能部'];
+  const companyRank = people.slice()
+    .sort((a, b) => (GRADE_ORDER[a.grade] ?? 3) - (GRADE_ORDER[b.grade] ?? 3) || b.salary - a.salary)
+    .map(p => p.id);
+  return {
+    schema: APP_SCHEMA,
+    view: 'design',
+    hasOrg: true, hasInd: true,
+    scheme00: 'twoRank',
+    orgImported: true, indImported: true,
+    isDemo: true,
+    orgData: { company: 1.00, dept: { 销售部: 1.12, 产品技术部: 1.06, 客户成功部: 0.94, 职能部: 0.88 } },
+    perfCoef: { ...PERF_COEF }, guard: { min: 0.55, max: 1.75 },
+    precision: 'wan',
+    basis: 'revenue',
+    basisInputs: {
+      revenue: { value: 20000, rate: 0.5 },
+      sales: { value: 20000, rate: 0.5 },
+      profit: { value: 1000, rate: 10 },
+      gross: { value: 5000, rate: 2 }
+    },
+    focus: '全部', showPeople: true, sort: 'default', q: '', tableDept: '全部', showAllRows: false,
+    adjust: {}, // id -> 锁定金额（最小单位整数）
+    rankParams: { top: 1.5, bottom: 0.5 },
+    deptRankParams: { top: 1.2, bottom: 0.8 },
+    depts: depts.slice(),
+    deptRank: depts.slice(),
+    forcedBands: [{ ratio: 20, coef: 1.5 }, { ratio: 30, coef: 1.2 }, { ratio: 30, coef: 1.0 }, { ratio: 20, coef: 0.6 }],
+    rank: defaultDeptRanks(people, depts),
+    companyRank,
+    people
+  };
+}
+
+function normalizeState(raw) {
+  const def = makeDefaultState();
+  if (!raw || typeof raw !== 'object') return def;
+  const s = Object.assign({}, def, clone(raw));
+  // 基础枚举与数值校验
+  if (!['design', 'compare'].includes(s.view)) s.view = 'design';
+  s.hasOrg = !!s.hasOrg; s.hasInd = !!s.hasInd;
+  s.isDemo = !!s.isDemo;
+  s.scheme00 = s.scheme00 === 'forcedDist' ? 'forcedDist' : 'twoRank';
+  s.precision = UNITS[s.precision] ? s.precision : 'wan';
+  s.basis = BASIS_OPTIONS.some(o => o.key === s.basis) ? s.basis : 'revenue';
+  s.basisInputs = Object.assign({}, def.basisInputs, s.basisInputs || {});
+  BASIS_OPTIONS.forEach(o => {
+    const bi = s.basisInputs[o.key] || {};
+    s.basisInputs[o.key] = { value: clamp(+bi.value || 0, 0, 1e8), rate: clamp(+bi.rate || 0, 0, 100) };
+  });
+  s.perfCoef = Object.assign({}, PERF_COEF, s.perfCoef || {});
+  ['S', 'A', 'B', 'C'].forEach(g => { s.perfCoef[g] = clamp(+s.perfCoef[g] || PERF_COEF[g], 0.05, 10); });
+  s.guard = { min: clamp(+(s.guard && s.guard.min) || 0, 0, 1), max: clamp(+(s.guard && s.guard.max) || 2, 1, 10) };
+  if (s.guard.min > 1) s.guard.min = 1;
+  if (s.guard.max < 1) s.guard.max = 1;
+  s.rankParams = { top: clamp(+(s.rankParams && s.rankParams.top) || 1.5, 0, 10), bottom: clamp(+(s.rankParams && s.rankParams.bottom) || 0.5, 0, 10) };
+  if (s.rankParams.bottom > s.rankParams.top) s.rankParams.bottom = s.rankParams.top;
+  s.deptRankParams = { top: clamp(+(s.deptRankParams && s.deptRankParams.top) || 1.2, 0, 10), bottom: clamp(+(s.deptRankParams && s.deptRankParams.bottom) || 0.8, 0, 10) };
+  if (s.deptRankParams.bottom > s.deptRankParams.top) s.deptRankParams.bottom = s.deptRankParams.top;
+  s.forcedBands = Array.isArray(s.forcedBands) && s.forcedBands.length >= 2 ? s.forcedBands.slice(0, 8) : def.forcedBands;
+  s.forcedBands = s.forcedBands.map(b => ({ ratio: clamp(+b.ratio || 0, 0, 100), coef: clamp(+b.coef || 0, 0, 10) }));
+
+  // 部门集合：s.depts 与人员部门取并集，保持顺序
+  const depts = [];
+  (Array.isArray(s.depts) ? s.depts : []).forEach(d => {
+    const name = String(d || '').trim();
+    if (name && !depts.includes(name)) depts.push(name);
+  });
+  s.people = (Array.isArray(s.people) ? s.people : []).map(p => {
+    const obj = {
+      id: String(p.id || uid('p')),
+      name: String(p.name || '未命名').trim() || '未命名',
+      dept: String(p.dept || '').trim(),
+      role: String(p.role || '').trim(),
+      grade: ['S', 'A', 'B', 'C'].includes(String(p.grade || '').toUpperCase()) ? String(p.grade).toUpperCase() : 'B',
+      coef: (p.coef != null && p.coef !== '' && Number.isFinite(+p.coef)) ? clamp(+p.coef, 0, 20) : null,
+      salary: clamp(+p.salary || 0, 0, 1000)
+    };
+    if (obj.dept && !depts.includes(obj.dept)) depts.push(obj.dept);
+    return obj;
+  });
+  if (!depts.length) depts.push('默认部门');
+  s.depts = depts;
+  s.people.forEach(p => { if (!s.depts.includes(p.dept)) p.dept = depts[0]; });
+
+  // 去重 id
+  const seen = new Set();
+  s.people.forEach(p => { if (seen.has(p.id)) p.id = uid('p'); seen.add(p.id); });
+  const idSet = new Set(s.people.map(p => p.id));
+
+  s.orgData = s.orgData && typeof s.orgData === 'object' ? s.orgData : { company: 1, dept: {} };
+  s.orgData.company = clamp(+s.orgData.company || 1, 0.05, 10);
+  const od = {};
+  depts.forEach(d => { od[d] = clamp(+((s.orgData.dept || {})[d]) || 1, 0.05, 10); });
+  s.orgData.dept = od;
+
+  s.deptRank = (Array.isArray(s.deptRank) ? s.deptRank : []).filter(d => depts.includes(d));
+  depts.forEach(d => { if (!s.deptRank.includes(d)) s.deptRank.push(d); });
+
+  const cleanOrder = (arr, pool) => {
+    const out = [];
+    (Array.isArray(arr) ? arr : []).forEach(id => { if (pool.has(id) && !out.includes(id)) out.push(id); });
+    return out;
+  };
+  s.rank = s.rank && typeof s.rank === 'object' ? s.rank : {};
+  depts.forEach(d => { s.rank[d] = cleanOrder(s.rank[d], new Set(s.people.filter(p => p.dept === d).map(p => p.id))); });
+  s.companyRank = cleanOrder(s.companyRank, idSet);
+  const adj = {};
+  Object.keys(s.adjust || {}).forEach(id => {
+    if (idSet.has(id) && Number.isFinite(+s.adjust[id])) adj[id] = Math.max(0, Math.round(+s.adjust[id]));
+  });
+  s.adjust = adj;
+  if (s.focus !== '全部' && !depts.includes(s.focus)) s.focus = '全部';
+  if (s.tableDept !== '全部' && !depts.includes(s.tableDept)) s.tableDept = '全部';
+  s.q = String(s.q || '');
+  return s;
+}
+
+function comboKey(st) { return `${st.hasOrg ? 1 : 0}|${st.hasInd ? 1 : 0}`; }
+function currentMethod(st) {
+  const key = comboKey(st);
+  const base = key === '0|0' ? (SCHEME_00.find(x => x.id === st.scheme00) || SCHEME_00[0]) : RULES[key];
+  return Object.assign({}, base, { preSplit: base.splitDept !== 'none' });
+}
+
+function exactScaleUnits(weights, totalUnits, equalIfZero = false) {
+  const total = Math.round(totalUnits);
+  const n = weights.length;
+  if (total <= 0 || !n) return weights.map(() => 0);
+  let w = weights.slice();
+  if (sum(w) <= EPS) {
+    if (!equalIfZero) return weights.map(() => 0); // 部门切包权重全 0（如空部门）不分钱
+    w = weights.map(() => 1); // 个人分池全 0 时等额分配，保证池不残留
+  }
+  const norm = sum(w);
+  const ideals = w.map(v => v * total / norm);
+  const floors = ideals.map(v => Math.floor(v + 1e-7));
+  const order = w.map((_, i) => i).sort((a, b) => (ideals[b] - floors[b]) - (ideals[a] - floors[a]) || a - b);
+  const left = total - sum(floors);
+  for (let k = 0; k < left; k++) floors[order[k % order.length]] += 1;
+  return floors;
+}
+
+function indCoefOf(st, p) {
+  if (p.coef != null && Number.isFinite(+p.coef)) return +p.coef;
+  return st.perfCoef[p.grade] != null ? st.perfCoef[p.grade] : st.perfCoef.B;
+}
+function indLabelOf(st, p) {
+  if (p.coef != null) return `自定义 ×${num(p.coef, 2)}`;
+  return `${p.grade} 档 · ${num(st.perfCoef[p.grade] ?? 1, 2)}`;
+}
+function deptRankList(st, d) {
+  const members = st.people.filter(p => p.dept === d).map(p => p.id);
+  const set = new Set(members);
+  const cur = [];
+  (st.rank[d] || []).forEach(id => { if (set.has(id) && !cur.includes(id)) cur.push(id); });
+  const rest = st.people.filter(p => p.dept === d && !cur.includes(p.id))
+    .sort((a, b) => (GRADE_ORDER[a.grade] ?? 3) - (GRADE_ORDER[b.grade] ?? 3) || b.salary - a.salary);
+  rest.forEach(p => cur.push(p.id));
+  return cur;
+}
+function companyRankList(st) {
+  const set = new Set(st.people.map(p => p.id));
+  const cur = [];
+  (st.companyRank || []).forEach(id => { if (set.has(id) && !cur.includes(id)) cur.push(id); });
+  st.people.forEach(p => { if (!cur.includes(p.id)) cur.push(p.id); });
+  return cur;
+}
+function deptOrderList(st) {
+  const cur = [];
+  (st.deptRank || []).forEach(d => { if (st.depts.includes(d) && !cur.includes(d)) cur.push(d); });
+  st.depts.forEach(d => { if (!cur.includes(d)) cur.push(d); });
+  return cur;
+}
+function rankWeightAt(st, idx, count) {
+  const top = st.rankParams.top, bottom = st.rankParams.bottom;
+  if (count <= 1) return top;
+  return top - (top - bottom) * (idx / (count - 1));
+}
+function deptCoefAt(st, idx, count) {
+  const top = st.deptRankParams.top, bottom = st.deptRankParams.bottom;
+  if (count <= 1) return top;
+  return top - (top - bottom) * (idx / (count - 1));
+}
+function getForcedBandInfo(n, st) {
+  const bands = st.forcedBands;
+  const totalRatio = Math.max(EPS, sum(bands.map(b => b.ratio)));
+  let cum = 0, prevCount = 0;
+  return bands.map((b, idx) => {
+    const startPct = cum;
+    cum += b.ratio;
+    const endPct = cum;
+    const cumCount = idx === bands.length - 1 ? n : clamp(Math.round(endPct / totalRatio * n), prevCount, n);
+    const s = prevCount + 1, e = cumCount;
+    prevCount = cumCount;
+    const label = idx === 0 ? `前 ${num(endPct / totalRatio * 100, 0)}%` : (idx === bands.length - 1 ? `后 ${num(b.ratio / totalRatio * 100, 0)}%` : `${num(startPct / totalRatio * 100, 0)}%–${num(endPct / totalRatio * 100, 0)}%`);
+    return { idx, ratio: b.ratio, coef: b.coef, label, startRank: s, endRank: e, count: Math.max(0, e - s + 1) };
+  });
+}
+
+/* 统一计算引擎：可传入任意 state 快照（用于方案对比），纯计算不改动入参 */
+function compute(st = state) {
+  const m = currentMethod(st);
+  const u = unitOf(st);
+  const bi = st.basisInputs[st.basis];
+  const rawAWan = (bi.value || 0) * (bi.rate || 0) / 100;
+  const AUnits = Math.max(0, Math.round(rawAWan / u.wan));
+  const A = yuanFromUnits(AUnits, st) / 10000;
+  const companyCoef = st.hasOrg ? (+st.orgData.company || 1) : 1;
+  const rawTargetWan = A * (m.poolByOrg && st.hasOrg ? companyCoef : 1);
+  const targetUnits = Math.max(0, Math.round(rawTargetWan / u.wan));
+  const target = yuanFromUnits(targetUnits, st) / 10000;
+  const deptC = d => st.hasOrg ? (+st.orgData.dept[d] || 1) : 1;
+
+  const rankMeta = {};
+  if (m.preSplit) {
+    st.depts.forEach(d => {
+      const ord = deptRankList(st, d);
+      ord.forEach((id, k) => { rankMeta[id] = { rkW: rankWeightAt(st, k, ord.length), rankNo: k + 1, rankSize: ord.length }; });
+    });
+  } else {
+    const ord = companyRankList(st);
+    ord.forEach((id, k) => { rankMeta[id] = { rkW: rankWeightAt(st, k, ord.length), rankNo: k + 1, rankSize: ord.length }; });
+  }
+
+  const rows = st.people.map(p => {
+    const rm = rankMeta[p.id] || { rkW: 1, rankNo: 1, rankSize: 1 };
+    return Object.assign({}, p, { pc: st.hasInd ? indCoefOf(st, p) : 1, dc: deptC(p.dept), rkW: rm.rkW, rankNo: rm.rankNo, rankSize: rm.rankSize, finalUnits: 0, final: 0 });
+  });
+
+  let forcedInfo = null;
+  if (m.person === 'forcedCoef') {
+    forcedInfo = getForcedBandInfo(rows.length, st);
+    rows.forEach(r => {
+      const b = forcedInfo.find(x => r.rankNo >= x.startRank && r.rankNo <= x.endRank) || forcedInfo[forcedInfo.length - 1];
+      if (b) { r.rkW = b.coef; r.rkBand = b.label; }
+    });
+  }
+
+  const personWeight = r => {
+    switch (m.person) {
+      case 'basePc': return r.salary * r.pc;
+      case 'rankBase':
+      case 'forcedCoef': return r.salary * r.rkW;
+      default: return 1;
+    }
+  };
+  const useGuard = m.person === 'basePc'; // 仅个人绩效系数规则使用人均护栏（与 V9 一致）
+
+  const scaleGroup = (idxs, budgetUnits, raws) => {
+    if (!idxs.length) return;
+    const normSum = sum(raws);
+    const effSum = normSum > EPS ? normSum : Math.max(1, idxs.length);
+    const initUnitsArr = normSum > EPS ? raws.map(w => w * budgetUnits / normSum) : idxs.map(() => budgetUnits / idxs.length);
+    let scaled = initUnitsArr.slice();
+    const lo = budgetUnits / idxs.length * st.guard.min, hi = budgetUnits / idxs.length * st.guard.max;
+    if (useGuard) {
+      for (let it = 0; it < 4; it++) {
+        scaled = scaled.map(v => clamp(v, lo, hi));
+        const diff = budgetUnits - sum(scaled);
+        if (Math.abs(diff) < 1e-7) break;
+        const flex = scaled.map((v, i) => (v > lo + EPS && v < hi - EPS) ? i : -1).filter(i => i >= 0);
+        if (!flex.length) break;
+        const fs = sum(flex.map(i => scaled[i]));
+        flex.forEach(i => { scaled[i] = clamp(scaled[i] + diff * scaled[i] / Math.max(EPS, fs), lo, hi); });
+      }
+    }
+    const fixedIdx = [], freeIdx = [];
+    idxs.forEach((ri, k) => { if (st.adjust[rows[ri].id] != null) fixedIdx.push(k); else freeIdx.push(k); });
+    const fin = new Array(idxs.length).fill(0);
+    const reqFixed = fixedIdx.map(k => clamp(Math.round(st.adjust[rows[idxs[k]].id] || 0), 0, budgetUnits));
+    const usedReq = sum(reqFixed);
+    let overCompressed = false;
+    if (!fixedIdx.length) {
+      exactScaleUnits(scaled, budgetUnits).forEach((v, k) => { fin[k] = v; });
+    } else if (usedReq <= budgetUnits) {
+      fixedIdx.forEach((k, j) => { fin[k] = reqFixed[j]; });
+      const rest = budgetUnits - usedReq;
+      const freeR = exactScaleUnits(freeIdx.map(k => scaled[k]), rest, true);
+      freeIdx.forEach((k, j) => { fin[k] = freeR[j]; });
+    } else {
+      overCompressed = true;
+      const compressed = exactScaleUnits(reqFixed, budgetUnits);
+      fixedIdx.forEach((k, j) => { fin[k] = compressed[j]; });
+    }
+    const freeGSum = freeIdx.length ? sum(freeIdx.map(k => scaled[k])) : 0;
+    const restBudgetUnits = Math.max(0, budgetUnits - (overCompressed ? sum(fin) : usedReq));
+    idxs.forEach((ri, k) => {
+      rows[ri].finalUnits = fin[k];
+      rows[ri].final = yuanFromUnits(fin[k], st) / 10000;
+      rows[ri].trace = {
+        budgetUnits, restBudgetUnits, freeGSum, groupSize: idxs.length,
+        w: raws[k], sumW: normSum || effSum, initUnits: initUnitsArr[k], guardUnits: scaled[k],
+        locked: st.adjust[rows[ri].id] != null, overCompressed, guardUsed: useGuard,
+        lo, hi, unitWan: u.wan
+      };
+    });
+  };
+
+  let deptPlan = [];
+  if (m.splitDept !== 'none') {
+    const dCoefMap = {};
+    const dOrder = deptOrderList(st);
+    if (m.splitDept === 'deptRankCoef') dOrder.forEach((d, i) => { dCoefMap[d] = deptCoefAt(st, i, dOrder.length); });
+    const srcDepts = m.splitDept === 'deptRankCoef' ? dOrder : st.depts;
+    const plan = srcDepts.map(d => {
+      const idxs = rows.map((r, i) => r.dept === d ? i : -1).filter(i => i >= 0);
+      const dc = deptC(d);
+      const deptRankCoef = m.splitDept === 'deptRankCoef' ? dCoefMap[d] : 0;
+      const weight = m.splitDept === 'orgCoef' ? idxs.length * dc : idxs.length * deptRankCoef;
+      return { dept: d, idxs, dc, weight, sumW: 0, idealPool: 0, deptRankCoef, deptRankNo: dOrder.indexOf(d) + 1, poolUnits: 0, pool: 0 };
+    });
+    const sumWAll = sum(plan.map(x => x.weight)) || 1;
+    const poolsUnits = exactScaleUnits(plan.map(p => p.weight), targetUnits);
+    plan.forEach((p, k) => {
+      p.poolUnits = poolsUnits[k];
+      p.pool = yuanFromUnits(p.poolUnits, st) / 10000;
+      p.sumW = sumWAll;
+      p.idealPool = p.weight / sumWAll * target;
+      scaleGroup(p.idxs, p.poolUnits, p.idxs.map(i => personWeight(rows[i])));
+    });
+    deptPlan = plan;
+  } else {
+    scaleGroup(rows.map((_, i) => i), targetUnits, rows.map(r => personWeight(r)));
+    deptPlan = st.depts.map(d => {
+      const idxs = rows.map((r, i) => r.dept === d ? i : -1).filter(i => i >= 0);
+      const poolUnits = sum(idxs.map(i => rows[i].finalUnits));
+      return { dept: d, idxs, dc: deptC(d), poolUnits, pool: yuanFromUnits(poolUnits, st) / 10000, weight: 0, share: targetUnits > 0 ? poolUnits / targetUnits * 100 : 0 };
+    });
+  }
+  const preSplit = m.preSplit;
+  return { rows, AUnits, targetUnits, A, target, companyCoef, rawAWan, rawTargetWan, deptPlan, method: m, preSplit, forcedInfo, unit: u };
+}
+
+function deptStats(st, rows, r) {
+  const targetUnits = r ? r.targetUnits : 1;
+  return st.depts.map(d => {
+    const g = rows.filter(x => x.dept === d);
+    const totalUnits = sum(g.map(x => x.finalUnits));
+    const u = unitOf(st);
+    const total = yuanFromUnits(totalUnits, st) / 10000;
+    return {
+      dept: d, rows: g, totalUnits, total,
+      count: g.length, avg: g.length ? total / g.length : 0,
+      avgUnitsFloat: g.length ? totalUnits / g.length : 0,
+      grades: ['S', 'A', 'B', 'C'].map(gr => [gr, g.filter(x => x.grade === gr && x.coef == null).length]).filter(x => x[1]),
+      coef: st.hasOrg ? (st.orgData.dept[d] || 1) : 1,
+      share: targetUnits > 0 ? totalUnits / targetUnits * 100 : 0
+    };
+  });
+}
+
+/* ── 计算过程文案（返回纯 HTML 字符串） ── */
+function calcStep(n, title, inner) {
+  return `<div class="calc-step"><h4><span class="step-no">${n}</span>${esc(title)}</h4>${inner}</div>`;
+}
+function poolSourceStep(st, r) {
+  const m = r.method, bi = st.basisInputs[st.basis];
+  const biLabel = (BASIS_OPTIONS.find(o => o.key === st.basis) || {}).label || st.basis;
+  const unitTxt = `（按当前取整精度「${r.unit.short}」）`;
+  let h = `<div class="calc-line">${esc(biLabel)} ¥${num(bi.value, 2)} 万 × 提取比例 ${num(bi.rate, 2)}% = ¥${fmtWanNum(r.rawAWan, 4)} 万</div>`;
+  h += `<div class="calc-line">取整到最小金额单位${unitTxt} → 基准奖金包 A = <b>¥${fmtWanU(r.AUnits, st)} 万</b>（折合 ¥${fmtYuanStr(yuanFromUnits(r.AUnits, st))} 元）</div>`;
+  if (m.poolByOrg && st.hasOrg) {
+    h += `<div class="calc-line">乘全公司组织绩效系数：¥${fmtWanU(r.AUnits, st)} 万 × ${num(r.companyCoef, 2)} = ¥${fmtWanNum(r.rawTargetWan, 4)} 万，取整后为 <b>可用池 ¥${fmtWanU(r.targetUnits, st)} 万</b>（¥${fmtYuanStr(yuanFromUnits(r.targetUnits, st))} 元）</div>`;
+  }
+  return calcStep(1, '奖金总池怎么来', h);
+}
+function deptCoefVal(p) { return p.deptRankCoef ? p.deptRankCoef : p.dc; }
+function deptWeightFormula(p) {
+  if (p.deptRankCoef) return `部门人数 ${p.idxs.length} 人 × 部门排名系数 ${num(p.deptRankCoef, 2)}（部门第 ${p.deptRankNo} 名）= <b class="num">${num(p.weight, 3)}</b>`;
+  return `部门人数 ${p.idxs.length} 人 × 组织绩效系数 ${num(p.dc, 2)} = <b class="num">${num(p.weight, 3)}</b>`;
+}
+/* 在最小单位空间内计算最大余数法细节，保证 floors*单位 与实际取整完全一致 */
+function maxRemainderMeta(values, totalUnits) {
+  const total = Math.round(totalUnits);
+  const vsum = sum(values);
+  const eff = vsum > 1e-12 ? values : values.map(() => 1);
+  const norm = sum(eff) || 1;
+  const ideals = eff.map(v => v * total / norm); // 以最小单位计的浮点值
+  const floors = ideals.map(v => Math.floor(v + 1e-7));
+  const floorSum = sum(floors);
+  const left = Math.max(0, total - floorSum);
+  const order = floors.map((f, i) => i).sort((a, b) => (ideals[b] - floors[b]) - (ideals[a] - floors[a]) || a - b);
+  const rankOf = new Array(values.length).fill(0);
+  order.forEach((idx, pos) => { rankOf[idx] = pos + 1; });
+  return { ideals, floors, floorSum, left, rankOf, rem: i => ideals[i] - floors[i], unitToWan: 1 };
+}
+
+function deptSplitStepBody(st, r, focusDept) {
+  const plan = r.deptPlan;
+  const dp = plan.find(p => p.dept === focusDept);
+  const sumW = sum(plan.map(p => p.weight)) || 1;
+  const mr = maxRemainderMeta(plan.map(p => p.weight), r.targetUnits);
+  let h = '';
+  if (dp) {
+    const i = plan.indexOf(dp);
+    const terms = plan.map(p => num(p.weight, 3));
+    const wExpr = plan.length <= 10 ? terms.join(' + ') : `${terms[0]} + ${terms[1]} + … + ${terms[terms.length - 1]}（共 ${plan.length} 项）`;
+    h += `<div class="calc-line">① ${esc(focusDept)} 切包权重 = ${deptWeightFormula(dp)}</div>`;
+    h += `<div class="calc-line">② 全部部门切包权重合计：ΣW = ${wExpr} = <b class="num">${num(sumW, 3)}</b></div>`;
+    if (plan.length <= 8) {
+      h += `<div class="calc-sub">ΣW 每一项怎么来：${plan.map(p => `${esc(p.dept)}（${p.idxs.length}人×${num(deptCoefVal(p), 2)}=${num(p.weight, 3)}）`).join(' ＋ ')}</div>`;
+    } else {
+      h += `<details class="w-detail"><summary>ΣW 每一项怎么来 · 共 ${plan.length} 个部门，合计权重 ${num(sumW, 3)}</summary>
+        <div class="w-scroll"><table class="calc-mini"><thead><tr><th>部门</th><th class="r">计算式</th><th class="r">权重 W</th></tr></thead><tbody>${plan.map(p => `<tr><td>${esc(p.dept)}</td><td class="r num">${p.idxs.length} × ${num(deptCoefVal(p), 2)}</td><td class="r num">${num(p.weight, 3)}</td></tr>`).join('')}</tbody></table></div></details>`;
+    }
+    h += `<div class="calc-line">③ 本部门占比 = 本部门权重 ÷ ΣW = ${num(dp.weight, 3)} ÷ ${num(sumW, 3)} = ${num(dp.weight / sumW, 6)} = <b class="num">${num(dp.weight / sumW * 100, 2)}%</b></div>`;
+    h += `<div class="calc-line">④ 本部门理论金额 = 可用池 ×（本部门权重 ÷ ΣW）= <b class="num">¥${fmtWanNum(dp.idealPool, 4)} 万</b>（精确值 ¥${fmtYuanStr(dp.idealPool * 10000)} 元）</div>`;
+    h += `<div class="calc-line">⑤ 向下取整到最小单位（每单位 = ${r.unit.label}）：先分得 ¥${fmtWanU(mr.floors[i], st)} 万，小数余数（以最小单位计）为 ${num(mr.rem(i), 4)}，在 ${plan.length} 个部门中余数排第 ${mr.rankOf[i]} 名</div>`;
+    h += `<div class="calc-line">⑥ 最大余数法补差：各部门向下取整合计 ¥${fmtWanU(mr.floorSum, st)} 万，距离可用池还差 <b>${mr.left} 个最小单位</b>（即 ${fmtUnitCount(mr.left, st)}），补给余数前 ${mr.left} 名（${mr.rankOf[i] <= mr.left ? `本部门排第 ${mr.rankOf[i]} 名 → 补 ${r.unit.label}` : `本部门排第 ${mr.rankOf[i]} 名 → 不补`}）→ <b>${esc(focusDept)} 部门奖金包 = ¥${fmtWanU(dp.poolUnits, st)} 万</b></div>`;
+    h += `<div class="calc-line">部门人均参考 = ¥${fmtWanU(dp.poolUnits, st)} 万 ÷ ${dp.idxs.length} 人 = <b class="num">¥${num(dp.idxs.length ? dp.pool / dp.idxs.length : 0, 2)} 万/人</b></div>`;
+  }
+  h += `<div class="w-scroll" style="max-height:300px;margin-top:8px"><table class="calc-mini"><thead><tr><th>部门</th><th class="r">权重算式</th><th class="r">理论金额</th><th class="r">取整+余数补差</th><th class="r">部门奖金包</th></tr></thead><tbody>${
+    plan.map((p, k) => `<tr class="${p.dept === focusDept ? 'hl-row' : ''}"><td>${esc(p.dept)}</td><td class="r num" style="font-size:.74rem">${p.idxs.length}×${num(deptCoefVal(p), 2)}=${num(p.weight, 2)}</td><td class="r num">¥${fmtWanNum(p.idealPool, 4)} 万</td><td class="r num">${fmtWanU(mr.floors[k], st)}${p.poolUnits !== mr.floors[k] ? ' + ' + fmtUnitCount(p.poolUnits - mr.floors[k], st) : ''}</td><td class="r num"><b>¥${fmtWanU(p.poolUnits, st)} 万</b></td></tr>`).join('')
+  }</tbody></table></div>`;
+  return h;
+}
+
+function personWeightLines(st, r, x) {
+  const m = r.method, t = x.trace || {};
+  const w = t.w != null ? t.w : x.salary;
+  const wTxt = `¥${num(x.salary, 2)} 万/月 × ${num(m.person === 'basePc' ? x.pc : x.rkW, m.person === 'rankBase' ? 4 : 2)} = <b class="num">${num(w, 4)}</b>`;
+  if (m.person === 'basePc') {
+    return `<div class="calc-line">个人绩效结果：${esc(indLabelOf(st, x))}（个人绩效系数 ${num(x.pc, 4)}）</div>
+      <div class="calc-line">计奖权重 w = 月基本工资 × 个人绩效系数 = ${wTxt}</div>`;
+  }
+  if (m.person === 'rankBase') {
+    const scope = m.preSplit ? `<b>${esc(x.dept)}</b> 内部` : '<b>全公司</b>';
+    const coefLine = x.rankSize > 1
+      ? `${num(st.rankParams.top, 2)} - (${num(st.rankParams.top, 2)} - ${num(st.rankParams.bottom, 2)}) × (${x.rankNo}-1) ÷ (${x.rankSize}-1) = <b class="num">${num(x.rkW, 4)}</b>`
+      : `<b class="num">${num(x.rkW, 2)}</b>`;
+    return `<div class="calc-line">个人排名：在 ${scope} 第 <b>${x.rankNo}</b> 名（共 ${x.rankSize} 人）</div>
+      <div class="calc-line">排名系数（线性递减）= ${coefLine}</div>
+      <div class="calc-line">计奖权重 w = 月基本工资 × 排名系数 = ${wTxt}</div>`;
+  }
+  const b = (r.forcedInfo || []).find(b => b.label === x.rkBand);
+  return `<div class="calc-line">全公司跨部门统一排名：第 <b>${x.rankNo}</b> 名（共 ${x.rankSize} 人，打破部门界限）</div>
+    <div class="calc-line">强制分布落档：${b ? `区间「${esc(b.label)}」对应第 ${b.startRank}–${b.endRank} 名（本档 ${b.count} 人）→ 奖金系数 <b>×${num(b.coef, 2)}</b>` : `区间系数 ×${num(x.rkW, 2)}`}</div>
+    <div class="calc-line">计奖权重 w = 月基本工资 × 强制分布系数 = ${wTxt}</div>`;
+}
+
+function personScaleStep(st, r, x, showGroup) {
+  const m = r.method, u = r.unit;
+  const t = x.trace || { budgetUnits: r.targetUnits, restBudgetUnits: r.targetUnits, groupSize: r.rows.length, w: x.salary, sumW: 1, initUnits: x.finalUnits, guardUnits: x.finalUnits, lo: 0, hi: 0, guardUsed: false, locked: false };
+  const peers = r.rows.filter(p => m.preSplit ? p.dept === x.dept : true);
+  const wOf = p => p.trace ? p.trace.w : 0;
+  const sumW = sum(peers.map(wOf)) || t.sumW || 1;
+  const coefOf = p => num(m.person === 'basePc' ? p.pc : p.rkW, m.person === 'rankBase' ? 4 : 2);
+  const coefName = m.person === 'basePc' ? '个人绩效系数' : (m.person === 'forcedCoef' ? '强制分布系数' : '排名系数');
+  const unitFloat = units => fmtWanNum(units * u.wan, Math.max(2, u.dec + 1));
+
+  let h = `<div class="calc-line">分配池预算 = <b>${fmtU(t.budgetUnits, st)}</b>（¥${fmtYuanStr(yuanFromUnits(t.budgetUnits, st))} 元，${m.preSplit ? '所属部门奖金包' : '全公司统一池'}），本池共 ${t.groupSize} 人参与分配</div>`;
+  const wTerms = peers.map(p => num(wOf(p), 3));
+  const wExpr = peers.length <= 8 ? wTerms.join(' + ') : `${wTerms[0]} + ${wTerms[1]} + … + ${wTerms[wTerms.length - 1]}（共 ${peers.length} 项相加）`;
+  h += `<div class="calc-line">池内计奖权重合计：Σw = ${wExpr} = <b class="num">${num(sumW, 4)}</b></div>`;
+  h += `<details class="w-detail" ${peers.length <= 6 ? 'open' : ''}><summary>Σw 每一项怎么来（月基本工资 × ${coefName}）· 共 ${peers.length} 项，合计 ${num(sumW, 4)}</summary>
+    <div class="w-scroll"><table class="calc-mini"><thead><tr><th>员工</th><th class="r">计算式（月薪 × ${coefName}）</th><th class="r">权重 w</th><th class="r">权重占比</th></tr></thead><tbody>${
+      peers.map(p => `<tr class="${p.id === x.id ? 'hl-row' : ''}"><td>${esc(p.name)}</td><td class="r num">${num(p.salary, 2)} × ${coefOf(p)}</td><td class="r num">${num(wOf(p), 4)}</td><td class="r num">${num(wOf(p) / sumW * 100, 2)}%</td></tr>`).join('')
+    }</tbody></table></div></details>`;
+  h += `<div class="calc-line">个人权重占比 = w ÷ Σw = ${num(t.w, 4)} ÷ ${num(sumW, 4)} = ${num(t.w / sumW, 6)} = <b class="num">${num(t.w / sumW * 100, 2)}%</b></div>`;
+  h += `<div class="calc-line">按占比初算金额 = 池预算 × 权重占比 = <b class="num">${unitFloat(t.initUnits)} 万</b>（约 ¥${fmtYuanStr(t.initUnits * u.yuan)} 元）</div>`;
+  if (t.guardUsed) {
+    h += `<div class="calc-line">人均护栏区间：人均 ${unitFloat(t.budgetUnits / Math.max(1, t.groupSize))} 万的 ${num(st.guard.min, 2)}–${num(st.guard.max, 2)} 倍 = ¥${unitFloat(t.lo)} 万 ～ ¥${unitFloat(t.hi)} 万</div>`;
+    h += Math.abs(t.guardUnits - t.initUnits) > 1e-4
+      ? `<div class="calc-line">触发护栏限幅并在池内重新校准：${unitFloat(t.initUnits)} 万 → <b class="num">¥${unitFloat(t.guardUnits)} 万</b></div>`
+      : `<div class="calc-line">未触发护栏限幅，保持初算比例（取整前 ¥${unitFloat(t.guardUnits)} 万）</div>`;
+  }
+  if (t.locked) {
+    h += `<div class="calc-line">该员工当前为<b>手动锁定金额</b>：直接取 ¥${fmtWanU(x.finalUnits, st)} 万（¥${fmtYuanStr(yuanFromUnits(x.finalUnits, st))} 元）${t.overCompressed ? '；因锁定总额超过池预算，已按比例压缩至池内' : '；其余未锁定同事在剩余预算内按权重分配'}。</div>`;
+  } else {
+    const freePeers = peers.filter(p => !(p.trace && p.trace.locked));
+    const mr = maxRemainderMeta(freePeers.map(p => p.trace ? p.trace.guardUnits : 0), t.restBudgetUnits);
+    const fi = freePeers.findIndex(p => p.id === x.id);
+    if (fi >= 0) {
+      h += `<div class="calc-line">向下取整到最小单位（${u.label}）= ¥${fmtWanU(mr.floors[fi], st)} 万（取整前 ¥${unitFloat(t.guardUnits)} 万，小数余数 ${num(mr.rem(fi), 4)}，未锁定成员中余数排第 ${mr.rankOf[fi]} 名）</div>`;
+      h += `<div class="calc-line">最大余数法补差：剩余预算 ¥${fmtWanU(t.restBudgetUnits, st)} 万，向下取整合计 ¥${fmtWanU(mr.floorSum, st)} 万，余数前 ${mr.left} 名各补 ${r.unit.label}（${mr.rankOf[fi] <= mr.left ? `本人获补 ${r.unit.label}` : '本人未获补'}）→ <b>最终个人奖金 = ¥${fmtWanU(x.finalUnits, st)} 万</b></div>`;
+    } else {
+      h += `<div class="calc-line">与同池成员按最大余数法补齐小数差额 → <b>最终个人奖金 = ¥${fmtWanU(x.finalUnits, st)} 万</b></div>`;
+    }
+  }
+  h += `<div class="calc-result"><span>最终个人奖金</span><span class="num">¥${fmtWanU(x.finalUnits, st)} 万 <small style="font-weight:600">（¥${fmtYuanStr(yuanFromUnits(x.finalUnits, st))} 元）</small></span></div>`;
+  if (showGroup) {
+    h += `<div class="muted" style="font-size:.78rem;margin:10px 0 4px">同池成员对照（共 ${peers.length} 人，可滚动查看；点击其他行切换计算过程）：</div>
+      <div class="w-scroll" style="max-height:260px"><table class="calc-mini"><thead><tr><th>员工</th><th>系数依据</th><th class="r">计奖权重</th><th class="r">权重占比</th><th class="r">初算金额</th><th class="r">最终奖金</th></tr></thead><tbody>${
+        peers.slice().sort((a, b) => b.finalUnits - a.finalUnits).map(p => `<tr class="${p.id === x.id ? 'hl-row' : ''}" ${p.id !== x.id ? `data-calc-person="${p.id}" style="cursor:pointer" title="点击查看该员工计算过程"` : ''}><td>${esc(p.name)}</td><td class="muted">×${num(m.person === 'basePc' ? p.pc : p.rkW, 2)}</td><td class="r num">${num(wOf(p), 3)}</td><td class="r num">${num(wOf(p) / sumW * 100, 1)}%</td><td class="r num">¥${num((p.trace ? p.trace.initUnits : 0) * u.wan, u.dec + 1)} 万</td><td class="r num"><b>¥${fmtWanU(p.finalUnits, st)} 万</b></td></tr>`).join('')
+      }</tbody></table></div>`;
+  }
+  return h;
+}
+
+/* ── 导出数据构造（纯二维数组，供 XLSX 或 CSV 使用） ── */
+function buildExportData(st) {
+  const r = compute(st), m = r.method, u = r.unit;
+  const lockedIds = Object.keys(st.adjust || {});
+  const ordered = r.preSplit
+    ? st.depts.flatMap(d => deptRankList(st, d).map(id => r.rows.find(x => x.id === id)).filter(Boolean))
+    : companyRankList(st).map(id => r.rows.find(x => x.id === id)).filter(Boolean);
+  const personRows = ordered.map((x, i) => [
+    i + 1, x.name, x.dept, x.role,
+    yuanFromUnits(Math.round(x.salary * 10000 / u.wan), st) * 0 + Math.round(x.salary * 10000), // 月基本工资(元)
+    st.hasInd ? indLabelOf(st, x) : '无个人绩效',
+    st.hasInd ? +num(x.pc, 4) : '',
+    st.hasOrg ? +num(x.dc, 4) : '',
+    !st.hasInd ? x.rankNo : '',
+    !st.hasInd ? +num(x.rkW, 4) : '',
+    r.preSplit ? yuanFromUnits((r.deptPlan.find(p => p.dept === x.dept) || {}).poolUnits || 0, st) : '',
+    yuanFromUnits(x.finalUnits, st),
+    +fmtWanU(x.finalUnits, st) || 0,
+    +(r.targetUnits > 0 ? (x.finalUnits / r.targetUnits * 100) : 0).toFixed(4),
+    st.adjust[x.id] != null ? '手动锁定' : ''
+  ]);
+  const personHead = ['序号', '姓名', '部门', '岗位', '月基本工资(元)', '个人绩效档位/系数', '个人绩效系数', '部门组织绩效系数', '排名', '排名/分布系数', '所在部门奖金包(元)', '个人奖金(元)', '个人奖金(万元)', '占可用池(%)', '备注'];
+  const personTotal = ['合计', `${ordered.length} 人`, '', '',
+    sum(ordered.map(x => Math.round(x.salary * 10000))), '', '', '', '', '', '',
+    sum(personRows.map(row => row[11])), sum(personRows.map(row => row[12])), +personRows.reduce((a, row) => a + row[13], 0).toFixed(2), ''
+  ];
+  const personAOA = [personHead, ...personRows, personTotal];
+
+  const ds = deptStats(st, r.rows, r);
+  const deptAOA = [
+    ['部门', '人数', '组织绩效系数', '切包权重', '部门奖金包(元)', '占可用池(%)', '部门人均(元)', '部门月基本工资总额(元)'],
+    ...ds.map(d => {
+      const dp = r.deptPlan.find(p => p.dept === d.dept) || { poolUnits: d.totalUnits, weight: 0 };
+      const pu = r.preSplit ? dp.poolUnits : d.totalUnits;
+      return [d.dept, d.count, st.hasOrg ? +num(d.coef, 4) : '', r.preSplit ? +num(dp.weight, 3) : '', yuanFromUnits(pu, st), +(r.targetUnits > 0 ? pu / r.targetUnits * 100 : 0).toFixed(4), d.count ? Math.round(yuanFromUnits(pu, st) / d.count) : 0, Math.round(sum(d.rows.map(x => x.salary)) * 10000)];
+    }),
+    ['合计', r.rows.length, '', '', yuanFromUnits(r.preSplit ? sum(r.deptPlan.map(p => p.poolUnits)) : sum(ds.map(d => d.totalUnits)), st), 100, r.rows.length ? Math.round(yuanFromUnits(r.targetUnits, st) / r.rows.length) : 0, Math.round(sum(r.rows.map(x => x.salary)) * 10000)]
+  ];
+
+  const bi = st.basisInputs[st.basis];
+  const condText = `${st.hasOrg ? '有组织绩效' : '无组织绩效'} · ${st.hasInd ? '有个人绩效' : '无个人绩效'}`;
+  const paramAOA = [
+    ['参数项', '内容'],
+    ['导出时间', new Date().toLocaleString('zh-CN')],
+    ['绩效情形', condText],
+    ['分配规则', m.label],
+    ['规则说明', m.desc],
+    ['提取基准', (BASIS_OPTIONS.find(o => o.key === st.basis) || {}).label || st.basis],
+    ['提取基数(万元)', bi.value],
+    ['提取比例(%)', bi.rate],
+    ['基准奖金包A(元)', yuanFromUnits(r.AUnits, st)],
+    ['全公司组织绩效系数', st.hasOrg ? st.orgData.company : '不适用'],
+    ['可用奖金池(元)', yuanFromUnits(r.targetUnits, st)],
+    ['金额取整精度', u.short],
+    ['个人绩效系数表', ['S', 'A', 'B', 'C'].map(g => `${g}=${st.perfCoef[g]}`).join('，')],
+    ['人均护栏倍数', `${st.guard.min} - ${st.guard.max}`],
+    ['个人排名系数首尾', m.person === 'rankBase' ? `${st.rankParams.top} → ${st.rankParams.bottom}` : '不适用'],
+    ['部门排名系数首尾', m.splitDept === 'deptRankCoef' ? `${st.deptRankParams.top} → ${st.deptRankParams.bottom}` : '不适用'],
+    ['强制分布区间', m.person === 'forcedCoef' ? getForcedBandInfo(r.rows.length, st).map(b => `${b.label} ×${b.coef}（${b.count}人）`).join('；') : '不适用'],
+    ['手动锁定人数', lockedIds.length],
+    ...st.depts.map(d => [`部门「${d}」内部名次`, deptRankList(st, d).map(id => (st.people.find(p => p.id === id) || {}).name).filter(Boolean).join(' > ')]),
+    ['全公司名次（统一排名用）', companyRankList(st).map(id => (st.people.find(p => p.id === id) || {}).name).filter(Boolean).join(' > ')]
+  ];
+  return { personAOA, deptAOA, paramAOA, ruleLabel: m.label };
+}
+
+/* ── CSV / 粘贴文本解析（兼容逗号、Tab、中文逗号与引号） ── */
+function parseDelimited(text) {
+  const src = String(text || '').replace(/^\uFEFF/, '');
+  const rows = [];
+  let cur = [''], inQ = false;
+  const pushRow = () => {
+    const cleaned = cur.map(s => s.trim());
+    if (cleaned.some(s => s !== '')) rows.push(cleaned);
+    cur = [''];
+  };
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i];
+    if (inQ) {
+      if (ch === '"') {
+        if (src[i + 1] === '"') { cur[cur.length - 1] += '"'; i++; } else inQ = false;
+      } else cur[cur.length - 1] += ch;
+    } else if (ch === '"') {
+      inQ = true;
+    } else if (ch === '\t' || ch === ',' || ch === '，') {
+      cur.push('');
+    } else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && src[i + 1] === '\n') i++;
+      pushRow();
+    } else {
+      cur[cur.length - 1] += ch;
+    }
+  }
+  pushRow();
+  return rows;
+}
+
+function parseNumLike(v) {
+  if (typeof v === 'number') return Number.isFinite(v) ? v : NaN;
+  const s = String(v == null ? '' : v).replace(/[¥￥,\s]/g, '').replace(/万元?|\/月/g, '');
+  if (!s) return NaN;
+  return Number(s);
+}
+function parseGradeOrCoef(raw, st) {
+  const s = String(raw == null ? '' : raw).trim();
+  if (!s) return { empty: true };
+  const g = s.toUpperCase();
+  if (['S', 'A', 'B', 'C'].includes(g)) return { grade: g, coef: null };
+  const cnMap = { '优秀': 'S', '卓越': 'S', '良好': 'A', '合格': 'B', '称职': 'B', '中等': 'B', '待改进': 'C', '不合格': 'C', '不称职': 'C' };
+  if (cnMap[s]) return { grade: cnMap[s], coef: null };
+  const n = parseNumLike(s);
+  if (Number.isFinite(n) && n >= 0 && n <= 20) return { grade: null, coef: +num(n, 4) };
+  return { invalid: s };
+}
+
+/* 解析花名册二维表（第一行为表头或位置列） */
+function parseRosterMatrix(matrix, st, mode) {
+  const errors = [], warnings = [];
+  const rowsIn = (matrix || []).map(r => Array.isArray(r) ? r : []).filter(r => r.some(c => String(c == null ? '' : c).trim() !== ''));
+  if (!rowsIn.length) return { ok: false, errors: ['文件中没有可识别的数据行'], people: [] };
+  const first = rowsIn[0].map(c => String(c).trim().toLowerCase());
+  const looksHeader = first.some(h => h.includes('姓名') || h === 'name' || h === '员工');
+  const findIdx = preds => {
+    for (const p of preds) {
+      const i = first.findIndex(h => typeof p === 'string' ? h === p : p.test(h));
+      if (i >= 0) return i;
+    }
+    return -1;
+  };
+  let cName, cDept, cRole, cSalaryWan, cSalaryYuan, cGrade, cCoef, startRow;
+  if (looksHeader) {
+    cName = findIdx(['姓名', '员工姓名', '员工', 'name']);
+    cDept = findIdx(['部门', '所属部门', 'dept', 'department']);
+    cRole = findIdx(['岗位', '职位', '职务', 'role']);
+    cSalaryYuan = first.findIndex(h => (h.includes('基本工资') || h.includes('月薪') || h.includes('薪资')) && h.includes('元') && !h.includes('万元'));
+    cSalaryWan = first.findIndex(h => (h.includes('基本工资') || h.includes('月薪') || h.includes('薪资')) && !h.includes('元'));
+    cGrade = findIdx(['个人绩效档位', '绩效档位', '个人绩效', '绩效等级', '档位', '等级', '绩效', 'grade']);
+    cCoef = findIdx(['个人系数', '个人绩效系数', '绩效系数', '系数', 'coef']);
+    startRow = 1;
+    if (cName < 0) return { ok: false, errors: ['表头中找不到「姓名」列，请核对模板'], people: [] };
+  } else {
+    cName = 0; cDept = 1; cRole = 2; cSalaryWan = 3; cGrade = 4; cSalaryYuan = -1; cCoef = -1; startRow = 0;
+    warnings.push('未识别到表头，已按「姓名, 部门, 岗位, 月基本工资(万), 个人绩效」位置解析');
+  }
+  const target = mode === 'merge' ? st.people.map(p => Object.assign({}, p)) : [];
+  const depts = mode === 'merge' ? st.depts.slice() : [];
+  let added = 0, updated = 0, skipped = 0;
+  rowsIn.slice(startRow).forEach((row, idx) => {
+    const lineNo = idx + startRow + 1;
+    const name = String(row[cName] == null ? '' : row[cName]).trim();
+    if (!name) { warnings.push(`第 ${lineNo} 行姓名为空，已跳过`); skipped++; return; }
+    const deptRaw = cDept >= 0 ? String(row[cDept] == null ? '' : row[cDept]).trim() : '';
+    const role = cRole >= 0 ? String(row[cRole] == null ? '' : row[cRole]).trim() : '';
+    let salary;
+    if (cSalaryYuan >= 0 && String(row[cSalaryYuan] ?? '').trim() !== '') {
+      const v = parseNumLike(row[cSalaryYuan]);
+      salary = Number.isFinite(v) ? +(v / 10000).toFixed(6) : NaN;
+    } else if (cSalaryWan >= 0) {
+      salary = parseNumLike(row[cSalaryWan]);
+    }
+    const gRaw = cGrade >= 0 ? row[cGrade] : '';
+    const cRaw = cCoef >= 0 ? String(row[cCoef] == null ? '' : row[cCoef]).trim() : '';
+    let grade = 'B', coef = null;
+    if (cRaw) {
+      const cn = parseNumLike(cRaw);
+      if (Number.isFinite(cn) && cn >= 0 && cn <= 20) coef = +num(cn, 4);
+      else warnings.push(`第 ${lineNo} 行「${name}」个人系数无效，已忽略`);
+    }
+    if (coef == null && String(gRaw == null ? '' : gRaw).trim() !== '') {
+      const pg = parseGradeOrCoef(gRaw, st);
+      if (pg.grade) grade = pg.grade;
+      else if (pg.coef != null) coef = pg.coef;
+      else if (pg.invalid) { warnings.push(`第 ${lineNo} 行「${name}」绩效值「${pg.invalid}」无法识别，暂按 B 档`); }
+    }
+
+    if (mode === 'merge') {
+      const matchIdx = target.findIndex(p => p.name === name && (!deptRaw || p.dept === deptRaw));
+      if (matchIdx >= 0) {
+        const p = target[matchIdx];
+        p.name = name;
+        if (deptRaw) p.dept = deptRaw;
+        if (role) p.role = role;
+        if (salary !== undefined) {
+          if (Number.isFinite(salary) && salary >= 0 && salary <= 500) p.salary = salary;
+          else { errors.push(`第 ${lineNo} 行「${name}」月薪无效：${row[cSalaryYuan >= 0 ? cSalaryYuan : cSalaryWan]}`); }
+        }
+        if (coef != null) p.coef = coef;
+        else if (String(gRaw || '').trim() !== '') { p.grade = grade; if (!pgHasCustom(gRaw)) p.coef = null; }
+        updated++;
+        return;
+      }
+    }
+    if (salary === undefined) { salary = 2.0; warnings.push(`第 ${lineNo} 行「${name}」未填月薪，默认按 2.00 万/月`); }
+    if (!Number.isFinite(salary) || salary < 0 || salary > 500) { errors.push(`第 ${lineNo} 行「${name}」月薪无效，已跳过该员工`); skipped++; return; }
+    const assignedDept = deptRaw || (mode === 'merge' ? (st.depts[0] || '默认部门') : '默认部门');
+    if (!deptRaw) warnings.push(`第 ${lineNo} 行「${name}」未填部门，归入「${assignedDept}」`);
+    target.push({ id: uid('p'), name, dept: assignedDept, role, grade, coef, salary: +num(salary, 4) });
+    added++;
+  });
+  // 部门列表：覆盖模式只取本次花名册实际部门；合并模式取原有与新增并集
+  const outDepts = mode === 'merge' ? depts.slice() : [];
+  target.forEach(p => { if (!outDepts.includes(p.dept)) outDepts.push(p.dept); });
+  if (!outDepts.length) outDepts.push('默认部门');
+  return { ok: target.length > 0 || mode === 'merge', errors, warnings, people: target, depts: outDepts, added, updated, skipped };
+}
+function pgHasCustom(v) { const pg = parseGradeOrCoef(v); return pg && pg.coef != null; }
+
+/* 组织绩效解析：支持表头 范围/部门,系数 或无表头 CSV */
+function parseOrgMatrix(matrix, st) {
+  const rows = (matrix || []).map(r => Array.isArray(r) ? r : []).filter(r => r.some(c => String(c ?? '').trim() !== ''));
+  const errors = [], warnings = [];
+  if (!rows.length) return { ok: false, errors: ['没有可解析的数据行'] };
+  let start = 0;
+  const h0 = String(rows[0][0] || '').trim();
+  if (/范围|部门|组织|项目/.test(h0) && isNaN(Number(rows[0][1]))) start = 1;
+  let company = null;
+  const dept = Object.assign({}, st.orgData.dept);
+  const depts = st.depts.slice();
+  let count = 0;
+  for (let i = start; i < rows.length; i++) {
+    const a = String(rows[i][0] || '').trim(), b = rows[i][1];
+    if (!a) continue;
+    const line = i + 1;
+    if (a === '全公司' || a === '公司' || a === '整体') {
+      const c = parseNumLike(b);
+      if (!Number.isFinite(c) || c <= 0 || c > 10) { errors.push(`第 ${line} 行全公司系数无效：${b}`); continue; }
+      company = c; count++;
+    } else {
+      const pg = parseGradeOrCoef(b, st);
+      const c = pg.grade ? st.perfCoef[pg.grade] : pg.coef;
+      if (c == null) { errors.push(`第 ${line} 行「${a}」系数无效：${b}`); continue; }
+      dept[a] = c;
+      if (!depts.includes(a)) { depts.push(a); warnings.push(`部门「${a}」不在现有部门列表中，已新建（当前 0 人）`); }
+      count++;
+    }
+  }
+  if (!count) errors.push('未解析到任何有效系数行');
+  if (company == null) { company = st.orgData.company; warnings.push('未填写「全公司」系数，保持当前值 ' + num(company, 2)); }
+  depts.forEach(d => { if (dept[d] == null) dept[d] = 1; });
+  return { ok: errors.length === 0 || count > 0, company, dept, depts, errors, warnings, count };
+}
+
+/* 个人绩效导入解析：姓名,档位或系数（可选部门列消歧） */
+function parseIndMatrix(matrix, st) {
+  const rows = (matrix || []).map(r => Array.isArray(r) ? r : []).filter(r => r.some(c => String(c ?? '').trim() !== ''));
+  const errors = [], warnings = [];
+  const updates = new Map();
+  if (!rows.length) return { ok: false, errors: ['没有可解析的数据行'] };
+  let start = 0, cName = 0, cVal = 1, cDept = -1;
+  const first = rows[0].map(c => String(c || '').trim().toLowerCase());
+  if (first.some(h => h.includes('姓名') || h === '员工')) {
+    cName = first.findIndex(h => h.includes('姓名') || h === '员工');
+    cVal = first.findIndex(h => h.includes('绩效') || h.includes('档位') || h.includes('等级') || h.includes('系数'));
+    if (cVal < 0) cVal = cName === 0 ? 1 : 0;
+    cDept = first.findIndex(h => h.includes('部门'));
+    start = 1;
+  }
+  rows.slice(start).forEach((r, idx) => {
+    const line = idx + start + 1;
+    const name = String(r[cName] || '').trim(), val = r[cVal];
+    if (!name) return;
+    const dept = cDept >= 0 ? String(r[cDept] || '').trim() : '';
+    let matches = st.people.filter(p => p.name === name);
+    if (dept) matches = matches.filter(p => p.dept === dept);
+    if (!matches.length) { errors.push(`第 ${line} 行未找到员工「${name}」${dept ? '（' + dept + '）' : ''}`); return; }
+    if (matches.length > 1) { errors.push(`第 ${line} 行「${name}」有同名多人，请加「部门」列消歧`); return; }
+    const pg = parseGradeOrCoef(val, st);
+    if (pg.empty || pg.invalid) { errors.push(`第 ${line} 行「${name}」档位/系数无效：${val}`); return; }
+    updates.set(matches[0].id, pg.grade ? { grade: pg.grade, coef: null } : { grade: matches[0].grade, coef: pg.coef });
+  });
+  if (!updates.size) errors.push('没有匹配到任何有效员工');
+  return { ok: updates.size > 0, updates, errors, warnings, count: updates.size };
+}
+
+/* ── 本地存储（全部 try/catch，受限环境下仍可正常使用内存态） ── */
+let storageOK = (() => {
+  try { const k = '__bt_test__'; window.localStorage.setItem(k, '1'); window.localStorage.removeItem(k); return true; }
+  catch (_) { return false; }
+})();
+function saveDraft(st) {
+  if (!storageOK) return false;
+  try { window.localStorage.setItem(LS_DRAFT, JSON.stringify(st)); return true; } catch (_) { return false; }
+}
+function saveSchemesList(list) {
+  if (!storageOK) return false;
+  try { window.localStorage.setItem(LS_SCHEMES, JSON.stringify(list)); return true; } catch (_) { return false; }
+}
+function loadWorkspace() {
+  let st = null, schemes = [];
+  try {
+    if (storageOK) {
+      const raw = window.localStorage.getItem(LS_DRAFT);
+      if (raw) { const parsed = JSON.parse(raw); if (parsed && parsed.schema === APP_SCHEMA) st = normalizeState(parsed); }
+      const sr = window.localStorage.getItem(LS_SCHEMES);
+      if (sr) { const arr = JSON.parse(sr); if (Array.isArray(arr)) schemes = arr.filter(x => x && x.id && x.state).map(x => Object.assign({}, x, { state: normalizeState(x.state) })); }
+    }
+  } catch (_) { st = null; }
+  let injected = false;
+  if (!st && typeof window !== 'undefined' && window.__BONUS_INITIAL_STATE__ && typeof window.__BONUS_INITIAL_STATE__ === 'object') {
+    try { st = normalizeState(window.__BONUS_INITIAL_STATE__); injected = !!st; } catch (_) { st = null; }
+  }
+  return { state: st || makeDefaultState(), schemes, restored: !!st && !injected, injected };
+}
+
+</script>
+<script>
+'use strict';
+(function(){
+const LITE_MAX = 30;
+const LS_NS = String(window.__BONUS_NS__ || 'default').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 64);
+const LS_KEY = 'bonusLite.v1.' + LS_NS + '.draft';
+let state = makeDefaultState();
+let salaryUnit = 'yuan';
+
+function toast(msg) {
+  const el = document.getElementById('toastBox');
+  el.textContent = msg; el.style.display = 'block';
+  clearTimeout(toast._t); toast._t = setTimeout(() => { el.style.display = 'none'; }, 2800);
+}
+function openModal(title, html) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').innerHTML = html;
+  document.getElementById('modalMask').classList.add('open');
+}
+function closeModal() { document.getElementById('modalMask').classList.remove('open'); }
+function saveLocal() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (_) {}
+}
+function loadLocal() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) { const p = JSON.parse(raw); if (p && p.schema === APP_SCHEMA) state = normalizeState(p); }
+  } catch (_) {}
+  if (state.people.length === 12 && state.isDemo && window.__BONUS_INITIAL_STATE__ && typeof window.__BONUS_INITIAL_STATE__ === 'object') {
+    try {
+      const s = normalizeState(window.__BONUS_INITIAL_STATE__);
+      if (s.people.length <= LITE_MAX) state = s;
+    } catch (_) {}
+  }
+}
+function rebuildRanks(st) {
+  st.rank = defaultDeptRanks(st.people, st.depts);
+  st.companyRank = st.people.slice().sort((a, b) => (GRADE_ORDER[a.grade] ?? 3) - (GRADE_ORDER[b.grade] ?? 3) || b.salary - a.salary).map(p => p.id);
+  st.deptRank = st.depts.slice();
+}
+function applyRosterMatrix(matrix, label) {
+  const parsed = parseRosterMatrix(matrix, state, 'overwrite');
+  const msgBox = document.getElementById('importMsg');
+  if (!parsed.ok || !parsed.people.length) {
+    msgBox.innerHTML = `<div class="err">${(parsed.errors || ['未识别到有效花名册数据']).map(esc).join('<br>')}</div>`;
+    return;
+  }
+  if (parsed.people.length > LITE_MAX) {
+    msgBox.innerHTML = `<div class="err">本次解析出 ${parsed.people.length} 人，超过体验版上限 ${LITE_MAX} 人。完整版支持数百人批量导入，建议先在完整版中导入（体验版不做静默截断，避免漏人算错钱）。</div>`;
+    return;
+  }
+  state.people = parsed.people;
+  state.depts = parsed.depts.slice();
+  state.depts.forEach(d => { if (!state.orgData.dept[d]) state.orgData.dept[d] = 1; });
+  Object.keys(state.orgData.dept).forEach(k => { if (!state.depts.includes(k)) delete state.orgData.dept[k]; });
+  rebuildRanks(state);
+  state.adjust = {}; state.isDemo = false; state.orgImported = true; state.indImported = true;
+  saveLocal(); renderAll();
+  msgBox.innerHTML = `<span style="color:var(--green)">已导入 ${state.people.length} 人、${state.depts.length} 个部门（${esc(label || '粘贴数据')}）。${(parsed.warnings || []).slice(0, 3).map(esc).join('；')}</span>`;
+}
+
+function renderControls() {
+  document.querySelectorAll('#segOrg button').forEach(b => b.classList.toggle('active', +b.dataset.v === (state.hasOrg ? 1 : 0)));
+  document.querySelectorAll('#segInd button').forEach(b => b.classList.toggle('active', +b.dataset.v === (state.hasInd ? 1 : 0)));
+  document.getElementById('rowScheme00').style.display = (!state.hasOrg && !state.hasInd) ? '' : 'none';
+  document.querySelectorAll('#segScheme button').forEach(b => b.classList.toggle('active', b.dataset.v === state.scheme00));
+  const selB = document.getElementById('selBasis');
+  if (!selB.options.length) selB.innerHTML = BASIS_OPTIONS.map(o => `<option value="${o.key}">${esc(o.label)}（万元）</option>`).join('');
+  selB.value = state.basis;
+  document.getElementById('inpBasisVal').value = state.basisInputs[state.basis].value;
+  document.getElementById('inpBasisRate').value = state.basisInputs[state.basis].rate;
+  document.getElementById('selPrecision').value = state.precision;
+}
+
+function renderKpis(r) {
+  const m = r.method;
+  document.getElementById('kpiBox').innerHTML = `
+    <div class="kpi"><div class="kl">原始提取池</div><div class="kv num">${num(r.A, 2)}<small> 万</small></div><div class="ks">${esc(BASIS_OPTIONS.find(o=>o.key===state.basis).label)} × ${state.basisInputs[state.basis].rate}%</div></div>
+    <div class="kpi"><div class="kl">可用发放池</div><div class="kv num">${fmtWanU(r.targetUnits, state)}<small> 万</small></div><div class="ks">按当前精度取整后的实际分配总额</div></div>
+    <div class="kpi"><div class="kl">人均奖金</div><div class="kv num">${r.rows.length ? num(yuanFromUnits(r.targetUnits, state)/r.rows.length, 0).toLocaleString() : '0'}<small> 元</small></div><div class="ks">共 ${r.rows.length} 人参与分配</div></div>
+    <div class="kpi"><div class="kl">当前自动匹配规则</div><div class="kv" style="font-size:.92rem;line-height:1.35">${esc(m.label)}</div><div class="ks">${m.preSplit ? '先切部门包，再分到个人' : '全公司统一池直接分到个人'}</div></div>`;
+}
+
+function renderRoster(r) {
+  document.getElementById('cntLabel').textContent = state.people.length;
+  document.querySelectorAll('#segSalaryUnit button').forEach(b => b.classList.toggle('active', b.dataset.v === salaryUnit));
+  const showGrade = state.hasInd;
+  let h = `<thead><tr><th>姓名</th><th>部门</th><th>月薪(${salaryUnit==='yuan'?'元':'万'})</th>${showGrade ? '<th>绩效</th>' : ''}<th></th></tr></thead><tbody>`;
+  state.people.forEach((p, i) => {
+    const salVal = salaryUnit === 'yuan' ? Math.round(p.salary * 10000) : num(p.salary, 3);
+    h += `<tr data-idx="${i}">
+      <td><input data-f="name" value="${esc(p.name)}" aria-label="姓名"></td>
+      <td><input data-f="dept" value="${esc(p.dept)}" aria-label="部门" style="width:78px"></td>
+      <td><input data-f="salary" class="sal-in" type="number" min="0" step="${salaryUnit==='yuan'?100:0.1}" value="${salVal}" aria-label="月薪"></td>
+      ${showGrade ? `<td><select data-f="grade">${['S','A','B','C'].map(g => `<option value="${g}" ${p.grade===g?'selected':''}>${g}</option>`).join('')}</select></td>` : ''}
+      <td><button class="icon-del" data-del="${i}" title="删除此人">×</button></td>
+    </tr>`;
+  });
+  document.getElementById('rosterTable').innerHTML = h + '</tbody>';
+
+  const dc = document.getElementById('deptCoefBox');
+  if (state.hasOrg) {
+    const usedDepts = Array.from(new Set(state.people.map(p => p.dept).concat(state.depts)));
+    dc.innerHTML = `<div style="font-size:.8rem;font-weight:600;margin-bottom:4px">部门组织绩效系数（点击部门奖金数字可看切包过程）</div>` +
+      usedDepts.map(d => `<span class="dept-coef-chip">${esc(d)} <input type="number" step="0.01" min="0" max="5" data-orgdept="${esc(d)}" value="${num(state.orgData.dept[d] != null ? state.orgData.dept[d] : 1, 2)}"></span>`).join('');
+  } else dc.innerHTML = '';
+}
+
+function renderResult(r) {
+  const m = r.method;
+  document.getElementById('ruleDesc').innerHTML = `<span class="tag-lite">${esc(m.label)}</span>${m.preSplit ? '部门奖金合计 = 按权重切出的部门包；个人奖金合计严格等于可用池。' : '本规则不预切部门包，部门列金额为该部门员工个人奖金之和。'}`;
+  const deptMap = {};
+  r.rows.forEach(x => { deptMap[x.dept] = (deptMap[x.dept] || 0) + x.finalUnits; });
+  let h = `<div style="margin-bottom:10px;display:flex;gap:6px;flex-wrap:wrap">` +
+    Object.keys(deptMap).map(d => `<button class="btn" data-dept-trace="${esc(d)}" style="font-size:.76rem;padding:4px 10px">${esc(d)}：<b class="num">${fmtWanU(deptMap[d], state)}</b> 万</button>`).join('') + `</div>`;
+  h += `<table style="font-size:.84rem"><thead><tr><th>部门</th><th>员工</th><th>月基本工资</th><th>${state.hasInd ? '绩效档位' : '个人名次'}</th><th>个人奖金</th><th>折合元</th></tr></thead><tbody>`;
+  r.rows.forEach(x => {
+    const perfTxt = state.hasInd ? `${esc(x.grade)} 档 · 系数 ${num(x.pc, 2)}` : `第 ${x.rankNo || '-'} 名 · 排名系数 ${num(x.rkW, 2)}`;
+    h += `<tr class="clickable" data-person="${esc(x.id)}"><td>${esc(x.dept)}</td><td><b>${esc(x.name)}</b></td><td class="num">${num(x.salary, 2)} 万/月</td><td>${perfTxt}</td><td class="num" style="font-weight:700;color:var(--green)">${fmtWanU(x.finalUnits, state)} 万</td><td class="num">${fmtYuanStr(yuanFromUnits(x.finalUnits, state))} 元</td></tr>`;
+  });
+  h += `<tr style="font-weight:700;background:#eef4ee"><td>合计</td><td>${r.rows.length} 人</td><td>—</td><td>—</td><td class="num">${fmtWanU(r.targetUnits, state)} 万</td><td class="num">${fmtYuanStr(yuanFromUnits(r.targetUnits, state))} 元</td></tr></tbody></table>`;
+  document.getElementById('resultBox').innerHTML = h;
+}
+
+function renderAll() {
+  const r = compute(state);
+  renderControls(); renderKpis(r); renderRoster(r); renderResult(r);
+  saveLocal();
+}
+
+function showPersonTrace(id) {
+  const r = compute(state), m = r.method, x = r.rows.find(p => p.id === id);
+  if (!x) return;
+  let h = `<div class="callout" style="margin-bottom:12px;font-size:.82rem">员工：<b>${esc(x.name)}</b>（${esc(x.dept)}） · 当前规则：<b>${esc(m.label)}</b><br>本窗口只呈现个人奖金计算过程，池预算作为已知条件代入。</div>`;
+  h += calcStep(1, '个人计奖权重怎么算', personWeightLines(state, r, x));
+  h += calcStep(2, '占比 → 限幅 → 最大余数法取整', personScaleStep(state, r, x, true));
+  openModal('个人奖金计算过程 · ' + x.name, h);
+}
+function showDeptTrace(dept) {
+  const r = compute(state), m = r.method;
+  let h = `<div class="callout" style="margin-bottom:12px;font-size:.82rem">部门：<b>${esc(dept)}</b> · 当前规则：<b>${esc(m.label)}</b></div>` + poolSourceStep(state, r);
+  if (m.preSplit) h += calcStep(2, '按权重切出本部门奖金包', deptSplitStepBody(state, r, dept));
+  else {
+    const members = r.rows.filter(p => p.dept === dept);
+    const totU = sum(members.map(p => p.finalUnits));
+    h += calcStep(2, '本部门奖金合计来源（个人奖金加总）',
+      `<div class="calc-line">当前规则不预切部门包，先在全公司池内分到每个人；本部门奖金合计 = 本部门 ${members.length} 人最终奖金之和 = <b class="num">¥${fmtWanU(totU, state)} 万</b>（¥${fmtYuanStr(yuanFromUnits(totU, state))} 元）。</div>`);
+  }
+  openModal('部门奖金计算过程 · ' + dept, h);
+}
+
+function downloadFile(name, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+function exportCsv() {
+  const r = compute(state);
+  const escCsv = v => { const s = String(v == null ? '' : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const lines = [['部门','姓名','月基本工资(元)', state.hasInd ? '个人绩效档位' : '个人名次', state.hasInd ? '个人绩效系数' : '个人排名系数', '个人奖金(元)', '个人奖金(万元)'].join(',')];
+  r.rows.forEach(x => {
+    lines.push([x.dept, x.name, Math.round(x.salary*10000), state.hasInd ? x.grade : x.rankNo, state.hasInd ? x.pc : x.rkW, yuanFromUnits(x.finalUnits, state), fmtWanU(x.finalUnits, state)].map(escCsv).join(','));
+  });
+  lines.push(['合计', r.rows.length + '人', '', '', '', yuanFromUnits(r.targetUnits, state), fmtWanU(r.targetUnits, state)].map(escCsv).join(','));
+  downloadFile('体验版奖金测算明细.csv', '\uFEFF' + lines.join('\r\n'), 'text/csv;charset=utf-8');
+  toast('已导出 CSV 明细（可用 Excel 直接打开）');
+}
+function exportJson() {
+  const payload = { app: 'bonus-allocation-tool', schema: APP_SCHEMA, exportedAt: new Date().toISOString(), source: 'bonus-pool-lite', current: state, schemes: [] };
+  downloadFile('奖金测算参数备份.json', JSON.stringify(payload, null, 2), 'application/json');
+  toast('已导出参数 JSON，可在完整版工作台「备份/恢复」中导入');
+}
+
+// ── 事件绑定 ──
+document.addEventListener('click', e => {
+  const bOrg = e.target.closest('#segOrg button'); if (bOrg) { state.hasOrg = bOrg.dataset.v === '1'; if (state.hasOrg) state.orgImported = true; renderAll(); return; }
+  const bInd = e.target.closest('#segInd button'); if (bInd) { state.hasInd = bInd.dataset.v === '1'; if (state.hasInd) state.indImported = true; renderAll(); return; }
+  const bS = e.target.closest('#segScheme button'); if (bS) { state.scheme00 = bS.dataset.v; renderAll(); return; }
+  const bU = e.target.closest('#segSalaryUnit button'); if (bU) { salaryUnit = bU.dataset.v; renderRoster(compute(state)); return; }
+  if (e.target.id === 'btnDemo') { state = makeDefaultState(); saveLocal(); renderAll(); toast('已载入 12 人演示数据'); return; }
+  if (e.target.id === 'btnAddRow') {
+    if (state.people.length >= LITE_MAX) { toast(`体验版最多 ${LITE_MAX} 人`); return; }
+    const d = state.depts[0] || '默认部门';
+    state.people.push({ id: 'p_' + Math.random().toString(36).slice(2, 9), name: '新员工' + (state.people.length + 1), dept: d, role: '', salary: 2, grade: 'B', coef: null });
+    if (!state.depts.includes(d)) state.depts.push(d);
+    rebuildRanks(state); state.isDemo = false; renderAll(); return;
+  }
+  const bDel = e.target.closest('[data-del]');
+  if (bDel) {
+    if (state.people.length <= 1) { toast('至少保留 1 名员工'); return; }
+    state.people.splice(+bDel.dataset.del, 1);
+    state.depts = Array.from(new Set(state.people.map(p => p.dept).concat(state.depts.filter(d => state.people.some(p => p.dept === d)))));
+    Object.keys(state.orgData.dept).forEach(k => { if (!state.depts.includes(k)) delete state.orgData.dept[k]; });
+    rebuildRanks(state); state.isDemo = false; renderAll(); return;
+  }
+  const bDp = e.target.closest('[data-dept-trace]'); if (bDp) { showDeptTrace(bDp.dataset.deptTrace); return; }
+  const rTr = e.target.closest('tr[data-person]'); if (rTr) { showPersonTrace(rTr.dataset.person); return; }
+  if (e.target.id === 'modalClose' || e.target.id === 'modalMask') { closeModal(); return; }
+  if (e.target.id === 'btnApplyPaste') {
+    const txt = document.getElementById('taPaste').value.trim();
+    if (!txt) { toast('请先粘贴数据'); return; }
+    applyRosterMatrix(parseDelimited(txt), '粘贴文本'); return;
+  }
+  if (e.target.id === 'btnCsvImport') { document.getElementById('fileCsv').click(); return; }
+  if (e.target.id === 'btnExportCsv') { exportCsv(); return; }
+  if (e.target.id === 'btnExportJson') { exportJson(); return; }
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.id === 'selBasis') { state.basis = el.value; renderAll(); return; }
+  if (el.id === 'inpBasisVal' || el.id === 'inpBasisRate') {
+    const f = el.id === 'inpBasisVal' ? 'value' : 'rate';
+    state.basisInputs[state.basis][f] = Math.max(0, +el.value || 0); renderAll(); return;
+  }
+  if (el.id === 'selPrecision') { state.precision = el.value; renderAll(); return; }
+  if (el.dataset.f) {
+    const tr = el.closest('tr[data-idx]'); if (!tr) return;
+    const p = state.people[+tr.dataset.idx]; if (!p) return;
+    const f = el.dataset.f;
+    if (f === 'name') p.name = String(el.value || '').trim() || '未命名';
+    else if (f === 'dept') {
+      p.dept = String(el.value || '').trim() || '默认部门';
+      if (!state.depts.includes(p.dept)) { state.depts.push(p.dept); state.orgData.dept[p.dept] = 1; }
+      state.depts = state.depts.filter(d => state.people.some(x => x.dept === d) || d === p.dept);
+      Object.keys(state.orgData.dept).forEach(k => { if (!state.depts.includes(k)) delete state.orgData.dept[k]; });
+      rebuildRanks(state);
+    } else if (f === 'salary') {
+      const v = Math.max(0, +el.value || 0); p.salary = salaryUnit === 'yuan' ? v / 10000 : v;
+    } else if (f === 'grade') p.grade = el.value;
+    state.isDemo = false; renderAll(); return;
+  }
+  if (el.dataset.orgdept) {
+    state.orgData.dept[el.dataset.orgdept] = Math.max(0, +el.value || 0); renderAll(); return;
+  }
+  if (el.id === 'fileCsv' && el.files && el.files[0]) {
+    const file = el.files[0];
+    file.arrayBuffer().then(buf => {
+      let text; try { text = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (_) { text = new TextDecoder('gb18030').decode(buf); }
+      applyRosterMatrix(parseDelimited(text), file.name);
+    });
+    el.value = '';
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+loadLocal();
+renderAll();
+window.__bonusLite = { get state() { return state; }, compute: () => compute(state), applyRosterMatrix, LITE_MAX };
+})();
+
+</script>
+</body>
+</html>
