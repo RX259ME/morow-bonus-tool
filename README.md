@@ -6,7 +6,7 @@
 
 ## ✨ 在线使用 or 下载离线使用
 
-- **方式一：网页在线体验**：在线地址即将由 Cloudflare Pages 自动部署更新（托管在 Cloudflare Pages，打开即用）。
+- **方式一：网页在线体验（推荐）**：**[https://morow-bonus-tool.pages.dev](https://morow-bonus-tool.pages.dev)** （托管于 Cloudflare Pages，全球 CDN，打开即用，无需下载安装）。
 - **方式二：下载单文件离线打开**：下载本仓库根目录的 [`index.html`](https://raw.githubusercontent.com/RX259ME/morow-bonus-tool/main/index.html)（右键「链接另存为」，或访问 [Releases](https://github.com/RX259ME/morow-bonus-tool/releases) 下载），重命名为 `年终奖测算器.html`，**双击用浏览器打开即可，断网也能用**，支持 Edge / Chrome / Safari。
 
 > 隐私承诺：本页面不调用任何外部接口、不发送任何网络请求。你在页面里导入的花名册和工资数据**只保存在你自己浏览器的 localStorage 中**，不会上传到 Cloudflare、GitHub 或任何其他服务器。
